@@ -1,0 +1,1 @@
+"""ShelfPilot HTTP API package."""

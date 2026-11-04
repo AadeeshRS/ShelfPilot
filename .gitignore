@@ -28,4 +28,5 @@ node_modules/
 
 # Private or large ML artifacts
 ml/data/raw/
-ml/models/weights/
+ml/models/weights/.DS_Store
+Thumbs.db

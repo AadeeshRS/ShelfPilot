@@ -1,0 +1,31 @@
+name: Bootstrap configuration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    name: Python setup, lint and types
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install pinned uv
+        run: python -m pip install uv==0.12.5
+      - name: Install locked workspace
+        run: uv sync --frozen --package shelfpilot-api --extra dev --python 3.12
+      - name: Check bootstrap configuration
+        shell: pwsh
+        run: ./scripts/check.ps1 -SetupOnly
+      # This job verifies setup only. It does not claim application tests pass.
+      # Switch to check.ps1 without -SetupOnly after the first typing exercise
+      # and its tests have been reviewed.
