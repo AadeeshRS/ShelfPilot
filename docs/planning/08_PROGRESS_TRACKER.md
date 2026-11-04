@@ -4,14 +4,14 @@ Initialized 2026-11-04 by the independent planner. **No application implementati
 
 ## Freeze and release status
 
-- CURRENT_PHASE: 1, preflight only; application implementation not released.
+- CURRENT_PHASE: 1. Latest user instruction authorizes mechanical repository/setup work and a manual coding exercise; the user types application behavior. This does not approve public contract/business changes or release parallel execution.
 - Baseline OpenAPI info.version: 1.0.0; SHA-256: 1bfe3067cc62b8b1d8f08181088f0702e3a720c3582468030a85f457d6d48196.
 - Approved replacement version/hash/commit: PENDING. Initial baseline is not a valid freeze for coding.
-- Gate A: BLOCKED (D01-D04/D10; CR01-CR06). Gate B/C/D: NOT RUN.
-- Git baseline/bootstrap/worktrees: NOT CREATED. Fixture manifest/images/hashes: PROPOSED, NOT CREATED.
-- Agent A acknowledgement / TS root custody: PENDING / B serial-bootstrap placeholder only.
-- Agent B acknowledgement: PENDING. ML lease: INACTIVE.
-- Application/schema/model/provider/device/runtime proof: NOT RUN. Original static specification checks: see 01/04.
+- Gate A: BLOCKED (D01-D04; CR01-CR06). D10 Git initialization default executed. Gate B/C/D: NOT RUN.
+- Git baseline: 1025d4d3ce0a4152a8b744a7ae70636b1ab71970. Setup checkpoint: eb5f1f97d118fd9042c828c76721dc7e5992af7a. Branch main; origin https://github.com/AadeeshRS/ShelfPilot.git. Separate worktrees unused in the single-user manual workflow. Fixture manifests/images/hashes remain NOT CREATED.
+- Agent A acknowledgement / TS root custody: not active in the current manual workflow; frontend directories are reserved only.
+- Agent B scope: user-authorized setup assistance only, with product code left for the user. ML lease: INACTIVE.
+- Setup proof: Python 3.12.5, uv 0.12.5, locked dependency install, Ruff lint/format, mypy, package imports, TOML/YAML and PowerShell parsing passed. Application tests remain NOT RUN; main.py/test_health.py are placeholders. No app server, DB, queue, storage, model or provider started. Original static specification checks: see 01/04.
 
 ## State semantics
 
@@ -23,8 +23,8 @@ Dependencies are canonical in 03 and mirrored here. Every row must eventually in
 
 | Task ID | Owner | State | Dependencies | Test/evidence | Commit hash | Next step |
 |---|---|---|---|---|---|---|
-| P1-RV-001 | REVIEWER | BLOCKED | - | NOT RUN; no application artifacts | - | Resolve D01-D04/D10 and CR01-CR06; full validator + both acknowledgements |
-| P1-BE-001 | B | NOT_STARTED | P1-RV-001 | NOT RUN; no application artifacts | - | After dependencies/release, follow exact package in 02 and tests in 04 |
+| P1-RV-001 | REVIEWER | BLOCKED | - | NOT RUN; no application artifacts | - | Resolve D01-D04 and CR01-CR06; full validator + acknowledgements before parallel work |
+| P1-BE-001 | B | IN_PROGRESS | P1-RV-001 | Setup-only checks passed; docs/handoffs/agent-b/setup-baseline.md; app tests NOT RUN | eb5f1f97d118fd9042c828c76721dc7e5992af7a | User types START_HERE exercises; full contract/Compose/auth/storage/CI acceptance remains pending |
 | P1-FE-001 | A | NOT_STARTED | P1-BE-001 | NOT RUN; no application artifacts | - | After dependencies/release, follow exact package in 02 and tests in 04 |
 | P1-BE-002 | B | NOT_STARTED | P1-BE-001 | NOT RUN; no application artifacts | - | After dependencies/release, follow exact package in 02 and tests in 04 |
 | P1-BE-003 | B | NOT_STARTED | P1-BE-002 | NOT RUN; no application artifacts | - | After dependencies/release, follow exact package in 02 and tests in 04 |
@@ -95,3 +95,8 @@ Commit after a coherent passing vertical slice. If interrupted, preserve owned W
 ## Planning-only completion record
 
 The 11 planning Markdown deliverables are documentation artifacts, not task implementation. Original source specs/OpenAPI remain unchanged. Static plan-verification results belong in 04; application gates above remain blocked/not run regardless of plan completeness.
+
+
+## Manual setup handoff (2026-11-04)
+
+The latest user explicitly requested repository initialization, necessary folders and setup files, while retaining manual authorship of application code. That request supersedes the earlier planning-only/mechanical-setup restriction for this narrow setup task. See ../../START_HERE.md and ../handoffs/agent-b/setup-baseline.md. The full P1-BE-001 package and all phase gates remain incomplete; setup checks are not application acceptance.
