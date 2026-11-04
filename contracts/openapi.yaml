@@ -1,0 +1,1656 @@
+openapi: 3.1.0
+info:
+  title: ShelfPilot API
+  version: 1.0.0
+  description: Normative v1 wire contract. Auth is OIDC JWT; tenant/store scope enforced server-side. Responses
+    are proposals, not proof of live implementation.
+servers:
+- url: https://api.example.invalid
+  description: Replace with local/staging base URL
+security:
+- bearerAuth: []
+tags:
+- name: Identity
+- name: Catalog
+- name: Scans
+- name: Anomalies
+- name: Agents
+- name: Proposals
+- name: Tasks
+- name: Metrics
+- name: Health
+paths:
+  /v1/me:
+    get:
+      operationId: getCurrentUser
+      tags:
+      - Identity
+      summary: Get authenticated user and store memberships
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUser'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters: []
+  /v1/stores:
+    get:
+      operationId: listStores
+      tags:
+      - Identity
+      summary: List stores with active membership
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters: []
+  /v1/stores/{store_id}/shelves:
+    get:
+      operationId: listShelves
+      tags:
+      - Catalog
+      summary: List active store shelves
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShelfList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters:
+      - $ref: '#/components/parameters/StoreId'
+  /v1/stores/{store_id}/shelves/{shelf_id}/planogram:
+    get:
+      operationId: getCurrentPlanogram
+      tags:
+      - Catalog
+      summary: Get active shelf planogram version
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Planogram'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters:
+      - $ref: '#/components/parameters/StoreId'
+      - $ref: '#/components/parameters/ShelfId'
+  /v1/stores/{store_id}/catalog:
+    get:
+      operationId: listCatalog
+      tags:
+      - Catalog
+      summary: List store tenant catalog
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters:
+      - $ref: '#/components/parameters/StoreId'
+  /v1/stores/{store_id}/scans:
+    post:
+      operationId: createScan
+      tags:
+      - Scans
+      summary: Create scan + private presigned upload intent
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateScanResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters:
+      - $ref: '#/components/parameters/StoreId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateScanRequest'
+    get:
+      operationId: listScans
+      tags:
+      - Scans
+      summary: List own scans for associate or store scans for manager/admin
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScanList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+      parameters:
+      - $ref: '#/components/parameters/StoreId'
+  /v1/stores/{store_id}/scans/{scan_id}/upload-complete:
+    post:
+      operationId: completeScanUpload
+      tags:
+      - Scans
+      summary: Verify upload and queue exactly once
+      responses:
+        '202':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Scan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters:
+      - $ref: '#/components/parameters/StoreId'
+      - $ref: '#/components/parameters/ScanId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadCompleteRequest'
+  /v1/stores/{store_id}/scans/{scan_id}:
+    get:
+      operationId: getScan
+      tags:
+      - Scans
+      summary: Get status and summary for own/authorized scan
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Scan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters:
+      - $ref: '#/components/parameters/StoreId'
+      - $ref: '#/components/parameters/ScanId'
+  /v1/stores/{store_id}/scans/{scan_id}/detections:
+    get:
+      operationId: listScanDetections
+      tags:
+      - Scans
+      summary: Get normalized detection boxes, recognition and source
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetectionList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters:
+      - $ref: '#/components/parameters/StoreId'
+      - $ref: '#/components/parameters/ScanId'
+  /v1/stores/{store_id}/anomalies:
+    get:
+      operationId: listAnomalies
+      tags:
+      - Anomalies
+      summary: Manager store scope; associate limited to own scans
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnomalyList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters:
+      - $ref: '#/components/parameters/StoreId'
+      - name: scan_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+        required: false
+  /v1/stores/{store_id}/anomalies/{anomaly_id}/decision:
+    post:
+      operationId: decideAnomaly
+      tags:
+      - Anomalies
+      summary: Manager-only confirm, dismiss or resolve
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Anomaly'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters:
+      - $ref: '#/components/parameters/StoreId'
+      - $ref: '#/components/parameters/AnomalyId'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnomalyDecisionRequest'
+  /v1/stores/{store_id}/agent-runs:
+    post:
+      operationId: startAgentRun
+      tags:
+      - Agents
+      summary: Investigate confirmed anomaly using read-only tools
+      responses:
+        '202':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentRun'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters:
+      - $ref: '#/components/parameters/StoreId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentRunCreateRequest'
+  /v1/stores/{store_id}/agent-runs/{run_id}:
+    get:
+      operationId: getAgentRun
+      tags:
+      - Agents
+      summary: Get bounded agent run status
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentRun'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters:
+      - $ref: '#/components/parameters/StoreId'
+      - $ref: '#/components/parameters/RunId'
+  /v1/stores/{store_id}/proposals:
+    get:
+      operationId: listProposals
+      tags:
+      - Proposals
+      summary: Manager-only proposal queue
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProposalList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters:
+      - $ref: '#/components/parameters/StoreId'
+  /v1/stores/{store_id}/proposals/{proposal_id}/decision:
+    post:
+      operationId: decideProposal
+      tags:
+      - Proposals
+      summary: Manager-only atomic approve/reject; approve creates one internal task
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProposalDecisionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters:
+      - $ref: '#/components/parameters/StoreId'
+      - $ref: '#/components/parameters/ProposalId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProposalDecisionRequest'
+  /v1/stores/{store_id}/tasks:
+    get:
+      operationId: listTasks
+      tags:
+      - Tasks
+      summary: List tasks visible to current role
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters:
+      - $ref: '#/components/parameters/StoreId'
+  /v1/stores/{store_id}/tasks/{task_id}:
+    patch:
+      operationId: updateTask
+      tags:
+      - Tasks
+      summary: Update allowed task state
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters:
+      - $ref: '#/components/parameters/StoreId'
+      - $ref: '#/components/parameters/TaskId'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskUpdateRequest'
+  /v1/stores/{store_id}/metrics/summary:
+    get:
+      operationId: getMetricsSummary
+      tags:
+      - Metrics
+      summary: Manager-only store operational counts
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricsSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters:
+      - $ref: '#/components/parameters/StoreId'
+  /healthz:
+    get:
+      operationId: getLiveness
+      tags:
+      - Health
+      summary: Liveness, no auth
+      responses:
+        '200':
+          description: Success
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters: []
+      security: []
+  /readyz:
+    get:
+      operationId: getReadiness
+      tags:
+      - Health
+      summary: Readiness, no auth
+      responses:
+        '200':
+          description: Success
+        '500':
+          description: Internal error without sensitive details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters: []
+      security: []
+  /v1/stores/{store_id}/scans/{scan_id}/image-access:
+    get:
+      operationId: getScanImageAccess
+      tags:
+      - Scans
+      summary: Issue short-lived signed GET URL for authorized scan image
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageAccess'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+      parameters:
+      - $ref: '#/components/parameters/StoreId'
+      - $ref: '#/components/parameters/ScanId'
+  /v1/stores/{store_id}/scans/{scan_id}/upload-intent:
+    post:
+      operationId: renewScanUploadIntent
+      tags:
+      - Scans
+      summary: Renew private upload intent for not-yet-finalized scan
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadIntent'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Validation'
+      parameters:
+      - $ref: '#/components/parameters/StoreId'
+      - $ref: '#/components/parameters/ScanId'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Verified Supabase Auth access token; store role resolved server-side
+  schemas:
+    ErrorEnvelope:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            request_id:
+              type: string
+            details:
+              type: object
+              properties: {}
+              additionalProperties: false
+          additionalProperties: false
+          required:
+          - code
+          - message
+          - request_id
+          - details
+      additionalProperties: false
+      required:
+      - error
+    StoreMembership:
+      type: object
+      properties:
+        store_id:
+          type: string
+          format: uuid
+        store_name:
+          type: string
+        role:
+          type: string
+          enum:
+          - ASSOCIATE
+          - MANAGER
+          - ADMIN
+      additionalProperties: false
+      required:
+      - store_id
+      - store_name
+      - role
+    CurrentUser:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        memberships:
+          type: array
+          items:
+            $ref: '#/components/schemas/StoreMembership'
+      additionalProperties: false
+      required:
+      - user_id
+      - display_name
+      - memberships
+    Store:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        code:
+          type: string
+        timezone:
+          type: string
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - code
+      - timezone
+    Shelf:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        store_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        zone:
+          type: string
+        current_planogram_version_id:
+          type: string
+          format: uuid
+      additionalProperties: false
+      required:
+      - id
+      - store_id
+      - code
+      - zone
+      - current_planogram_version_id
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        sku_code:
+          type: string
+        name:
+          type: string
+        active:
+          type: boolean
+        barcode:
+          type:
+          - string
+          - 'null'
+      additionalProperties: false
+      required:
+      - id
+      - sku_code
+      - name
+      - active
+    PlanogramSlot:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        row_no:
+          type: integer
+          minimum: 0
+        col_no:
+          type: integer
+          minimum: 0
+        product_id:
+          type: string
+          format: uuid
+        expected_facings:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+      required:
+      - id
+      - row_no
+      - col_no
+      - product_id
+      - expected_facings
+    Planogram:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        shelf_id:
+          type: string
+          format: uuid
+        version_number:
+          type: integer
+          minimum: 1
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanogramSlot'
+      additionalProperties: false
+      required:
+      - id
+      - shelf_id
+      - version_number
+      - slots
+    ImageInput:
+      type: object
+      properties:
+        content_type:
+          type: string
+          enum:
+          - image/jpeg
+        size_bytes:
+          type: integer
+          minimum: 1
+        sha256:
+          type: string
+          pattern: ^[A-Fa-f0-9]{64}$
+      additionalProperties: false
+      required:
+      - content_type
+      - size_bytes
+      - sha256
+    CreateScanRequest:
+      type: object
+      properties:
+        shelf_id:
+          type: string
+          format: uuid
+        image:
+          $ref: '#/components/schemas/ImageInput'
+      additionalProperties: false
+      required:
+      - shelf_id
+      - image
+    UploadIntent:
+      type: object
+      properties:
+        method:
+          type: string
+          enum:
+          - PUT
+        url:
+          type: string
+          format: uri
+        required_headers:
+          type: object
+          additionalProperties:
+            type: string
+        expires_at:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - method
+      - url
+      - required_headers
+      - expires_at
+    CreateScanResponse:
+      type: object
+      properties:
+        scan_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - CREATED
+        upload:
+          $ref: '#/components/schemas/UploadIntent'
+        version:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+      required:
+      - scan_id
+      - status
+      - upload
+      - version
+    UploadCompleteRequest:
+      type: object
+      properties:
+        sha256:
+          type: string
+          pattern: ^[A-Fa-f0-9]{64}$
+      additionalProperties: false
+      required:
+      - sha256
+    Scan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        store_id:
+          type: string
+          format: uuid
+        shelf_id:
+          type: string
+          format: uuid
+        actor_user_id:
+          type: string
+          format: uuid
+        planogram_version_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - CREATED
+          - UPLOADED
+          - QUEUED
+          - PROCESSING
+          - ANALYZED
+          - FAILED
+        quality_status:
+          type:
+          - string
+          - 'null'
+          enum:
+          - OK
+          - LOW_QUALITY
+          - INCONCLUSIVE
+        inference_source:
+          type:
+          - string
+          - 'null'
+          enum:
+          - fixture
+          - server_model
+        model_version:
+          type:
+          - string
+          - 'null'
+        anomaly_count:
+          type: integer
+          minimum: 0
+        version:
+          type: integer
+          minimum: 1
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        error_code:
+          type:
+          - string
+          - 'null'
+      additionalProperties: false
+      required:
+      - id
+      - store_id
+      - shelf_id
+      - actor_user_id
+      - planogram_version_id
+      - status
+      - anomaly_count
+      - version
+      - created_at
+      - updated_at
+    Detection:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        scan_id:
+          type: string
+          format: uuid
+        sku_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        bbox_normalized:
+          type: array
+          items:
+            type: number
+            minimum: 0
+            maximum: 1
+          minItems: 4
+          maxItems: 4
+        detection_score:
+          type: number
+          minimum: 0
+          maximum: 1
+        sku_confidence:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          maximum: 1
+        is_unknown:
+          type: boolean
+        source:
+          type: string
+          enum:
+          - fixture
+          - server_model
+        model_version:
+          type: string
+      additionalProperties: false
+      required:
+      - id
+      - scan_id
+      - bbox_normalized
+      - detection_score
+      - is_unknown
+      - source
+      - model_version
+    Anomaly:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        scan_id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - MISSING_FACINGS
+          - MISPLACED_PRODUCT
+          - UNRECOGNIZED_PRODUCT
+        status:
+          type: string
+          enum:
+          - OPEN
+          - CONFIRMED
+          - DISMISSED
+          - RESOLVED
+        planogram_slot_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        expected_facings:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        observed_facings:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        confidence_band:
+          type: string
+          enum:
+          - HIGH
+          - MEDIUM
+          - LOW
+        evidence_detection_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        version:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+      required:
+      - id
+      - scan_id
+      - type
+      - status
+      - confidence_band
+      - evidence_detection_ids
+      - version
+    AnomalyDecisionRequest:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+          - CONFIRM
+          - DISMISS
+          - RESOLVE
+        reason:
+          type: string
+      additionalProperties: false
+      required:
+      - action
+      - reason
+    AgentRunCreateRequest:
+      type: object
+      properties:
+        anomaly_id:
+          type: string
+          format: uuid
+      additionalProperties: false
+      required:
+      - anomaly_id
+    AgentRun:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        anomaly_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - QUEUED
+          - RUNNING
+          - COMPLETED
+          - FAILED
+        model:
+          type:
+          - string
+          - 'null'
+        prompt_version:
+          type:
+          - string
+          - 'null'
+        proposal_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        error_code:
+          type:
+          - string
+          - 'null'
+        created_at:
+          type: string
+          format: date-time
+        result_kind:
+          type:
+          - string
+          - 'null'
+          enum:
+          - PROPOSAL_CREATED
+          - NEEDS_STOCK_CHECK
+          - DUPLICATE_TASK
+          - INSUFFICIENT_EVIDENCE
+        summary:
+          type:
+          - string
+          - 'null'
+        evidence_refs:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+      required:
+      - id
+      - anomaly_id
+      - status
+      - created_at
+    InventoryEvidence:
+      type: object
+      properties:
+        on_hand:
+          type: integer
+          minimum: 0
+        reserved:
+          type: integer
+          minimum: 0
+        observed_at:
+          type: string
+          format: date-time
+        source:
+          type: string
+          enum:
+          - manual
+          - synthetic
+          - integration
+        freshness:
+          type: string
+          enum:
+          - FRESH
+          - STALE
+      additionalProperties: false
+      required:
+      - on_hand
+      - reserved
+      - observed_at
+      - source
+      - freshness
+    Proposal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        agent_run_id:
+          type: string
+          format: uuid
+        anomaly_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - PENDING_APPROVAL
+          - EXECUTED
+          - REJECTED
+          - EXPIRED
+          - FAILED
+        product_id:
+          type: string
+          format: uuid
+        shelf_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          minimum: 1
+        priority:
+          type: string
+          enum:
+          - NORMAL
+          - HIGH
+        reason:
+          type: string
+        evidence_refs:
+          type: array
+          items:
+            type: string
+        uncertainties:
+          type: array
+          items:
+            type: string
+        inventory:
+          $ref: '#/components/schemas/InventoryEvidence'
+        expires_at:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+      required:
+      - id
+      - agent_run_id
+      - anomaly_id
+      - status
+      - product_id
+      - shelf_id
+      - quantity
+      - reason
+      - evidence_refs
+      - expires_at
+      - version
+    ProposalDecisionRequest:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+          - APPROVE
+          - REJECT
+        reason:
+          type: string
+        assignee_user_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      additionalProperties: false
+      required:
+      - action
+      - reason
+    ProposalDecisionResponse:
+      type: object
+      properties:
+        proposal_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - EXECUTED
+          - REJECTED
+        task_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+      required:
+      - proposal_id
+      - status
+      - version
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        store_id:
+          type: string
+          format: uuid
+        proposal_id:
+          type: string
+          format: uuid
+        product_id:
+          type: string
+          format: uuid
+        shelf_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          enum:
+          - OPEN
+          - IN_PROGRESS
+          - DONE
+          - CANCELLED
+        assignee_user_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - store_id
+      - proposal_id
+      - product_id
+      - shelf_id
+      - quantity
+      - status
+      - version
+      - created_at
+      - updated_at
+    TaskUpdateRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - IN_PROGRESS
+          - DONE
+          - CANCELLED
+        note:
+          type: string
+      additionalProperties: false
+      required:
+      - status
+    MetricsSummary:
+      type: object
+      properties:
+        scans_today:
+          type: integer
+          minimum: 0
+        open_anomalies:
+          type: integer
+          minimum: 0
+        pending_approvals:
+          type: integer
+          minimum: 0
+        tasks_open:
+          type: integer
+          minimum: 0
+        tasks_in_progress:
+          type: integer
+          minimum: 0
+        scan_failures_today:
+          type: integer
+          minimum: 0
+        computed_at:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - scans_today
+      - open_anomalies
+      - pending_approvals
+      - tasks_open
+      - tasks_in_progress
+      - scan_failures_today
+      - computed_at
+    StoreList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Store'
+      additionalProperties: false
+      required:
+      - items
+    ShelfList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Shelf'
+      additionalProperties: false
+      required:
+      - items
+    ProductList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+      additionalProperties: false
+      required:
+      - items
+    DetectionList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Detection'
+      additionalProperties: false
+      required:
+      - items
+    AnomalyList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Anomaly'
+      additionalProperties: false
+      required:
+      - items
+    ProposalList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Proposal'
+      additionalProperties: false
+      required:
+      - items
+    TaskList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+      additionalProperties: false
+      required:
+      - items
+    ScanList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Scan'
+      additionalProperties: false
+      required:
+      - items
+    ImageAccess:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+        expires_at:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - url
+      - expires_at
+  parameters:
+    StoreId:
+      name: store_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ShelfId:
+      name: shelf_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ScanId:
+      name: scan_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    AnomalyId:
+      name: anomaly_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    RunId:
+      name: run_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ProposalId:
+      name: proposal_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    TaskId:
+      name: task_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+      description: Opaque idempotency key scoped to user/store/route/body for 24h
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      schema:
+        type: string
+        pattern: ^"[0-9]+"$
+      description: Quoted numeric resource version
+  responses:
+    Unauthorized:
+      description: Invalid or missing token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Forbidden:
+      description: Insufficient role or store membership
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Conflict:
+      description: Version, state or idempotency conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Validation:
+      description: Input validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'

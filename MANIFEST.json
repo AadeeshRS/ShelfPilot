@@ -1,0 +1,118 @@
+{
+  "title": "ShelfPilot agent-ready planning pack",
+  "version": "1.0.0",
+  "generated_on": "2026-11-04",
+  "status": "Planning artifacts only; no application code is implemented",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "4fb4deb072021aa547a74fa98e282bfa4f1582a23d2d21d3bcf84390864026a0",
+      "bytes": 4624
+    },
+    {
+      "path": "README.md",
+      "sha256": "a5e0ea70bda9ed6789db31c7161b243a6752e1401d14de32de3572895b22e7d8",
+      "bytes": 3927
+    },
+    {
+      "path": "contracts/openapi.yaml",
+      "sha256": "1bfe3067cc62b8b1d8f08181088f0702e3a720c3582468030a85f457d6d48196",
+      "bytes": 41518
+    },
+    {
+      "path": "docs/00_PROJECT_CHARTER.md",
+      "sha256": "633b36a808e9ddd9d126d9071cde34034e854a21f4ad4bde8f88e1a97fab86f4",
+      "bytes": 3725
+    },
+    {
+      "path": "docs/01_PRD.md",
+      "sha256": "dae53a751ef8c279bd76a510875c67db193b552ff08211af26a2e866c8aeca17",
+      "bytes": 9718
+    },
+    {
+      "path": "docs/02_ARCHITECTURE.md",
+      "sha256": "aa309245e31c271e7e775178702e23347cf2329193081da9f32cc876acad53c2",
+      "bytes": 6274
+    },
+    {
+      "path": "docs/03_API_CONTRACT.md",
+      "sha256": "79ddbc91ea50ad83e725e0371e02399fbc4ff6376a7d8613fe0be203961bac2e",
+      "bytes": 6813
+    },
+    {
+      "path": "docs/04_DATA_MODEL.md",
+      "sha256": "81db6ea148f2ac0d169417f7e6143fc1f9f6b7b17d80e3a6acf39d35b8a5abe3",
+      "bytes": 7076
+    },
+    {
+      "path": "docs/05_CV_ML_SPEC.md",
+      "sha256": "7822d57d7681e720996a514ae8c220dd45afe4d488857455a8466ef8a2262a07",
+      "bytes": 8021
+    },
+    {
+      "path": "docs/06_AGENT_WORKFLOW.md",
+      "sha256": "009f4e171e5856f361049633c2a90fb6edd5e2e24096eca29e46a6e90d3c496c",
+      "bytes": 6151
+    },
+    {
+      "path": "docs/07_UX_FLOWS.md",
+      "sha256": "5f196a5088c8c6a1c5c02fb4effd970e3ea3de99f50177eb40f21d13e215e0e6",
+      "bytes": 4932
+    },
+    {
+      "path": "docs/08_SECURITY_PRIVACY.md",
+      "sha256": "23fedc42668bf520d3e9326342027e2dd53d88c7086a5050b90bdc753e8a5e41",
+      "bytes": 5170
+    },
+    {
+      "path": "docs/09_TEST_AND_EVALUATION.md",
+      "sha256": "a8f48c5eafc9c3e5f7eaca28573b38caefbb129886bb4b9eccda95be4a218505",
+      "bytes": 5717
+    },
+    {
+      "path": "docs/10_DELIVERY_PLAN.md",
+      "sha256": "c8ec7dc221e7897477ed998f5e1a0e4790208da4032d68a6af285eb9bb461f53",
+      "bytes": 5598
+    },
+    {
+      "path": "docs/11_INFRA_OPERATIONS.md",
+      "sha256": "511454c939f54d6ced90dcdc08d66bf7e7da8e7f03fa77516325bbe1ca95905f",
+      "bytes": 4938
+    },
+    {
+      "path": "docs/12_MULTI_AGENT_PLAYBOOK.md",
+      "sha256": "20de0415c8d45502db29c313e594b5644e83bece1411a7e3f633ebe37ff8b149",
+      "bytes": 6056
+    },
+    {
+      "path": "docs/13_ACCEPTANCE_MATRIX.md",
+      "sha256": "70b103aa1127b337390c64c05c7d68b458cd3021bae96df4dc07745242c933c7",
+      "bytes": 3781
+    },
+    {
+      "path": "docs/14_DATA_LICENSES_AND_SOURCES.md",
+      "sha256": "85c85ee8d156d7c7bf2ca6370657ca9543f4f582333316afebdd4bdc0410cf5d",
+      "bytes": 3726
+    },
+    {
+      "path": "docs/15_ADR.md",
+      "sha256": "36d3ab7bcea0db7416510eb704f45bfad66b27ab7eba5cee3b345d26508c2cbf",
+      "bytes": 3654
+    },
+    {
+      "path": "docs/16_PRODUCT_BACKLOG.md",
+      "sha256": "c0d1526fb75fef383cf567a9d1e8341287fc35898314b34a9238520062ba0fd8",
+      "bytes": 3612
+    },
+    {
+      "path": "docs/17_PORTFOLIO_DEMO.md",
+      "sha256": "4d5704578ea9071b931c67be82c000002cac0ccf3f627ed0b0ee0aa3ffdc89f0",
+      "bytes": 3534
+    },
+    {
+      "path": "docs/18_LOCAL_DEVELOPMENT.md",
+      "sha256": "2bdd5fc1145e0fc3ac60bd429386443ada64627da441d7a237b3d79069e175f8",
+      "bytes": 3112
+    }
+  ]
+}
