@@ -1,20 +1,84 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["jsonschema==4.26.0", "PyYAML==6.0.3"]
+# dependencies = ["jsonschema==4.26.0", "Pillow==12.2.0", "PyYAML==6.0.3"]
 # ///
 """Validate synthetic request and response examples against the public contract."""
 
+import hashlib
+import json
 from pathlib import Path
 
 import yaml
 from jsonschema import Draft202012Validator
+from PIL import Image
 
 CONTRACT = Path(__file__).resolve().parents[1] / "openapi.yaml"
 NOW = "2026-11-04T12:00:00Z"
+FIXTURES = Path(__file__).resolve().parent
 
 
 def demo_id(index: int) -> str:
     return f"00000000-0000-4000-8000-{index:012d}"
+
+
+def validate_fixture_assets(components: dict) -> None:
+    manifest = json.loads((FIXTURES / "seed_manifest.json").read_text(encoding="utf-8"))
+    seed = manifest["seed_ids"]
+    assert len(set(seed.values())) == len(seed)
+    full, cropped = manifest["images"]
+    for entry in (full, cropped):
+        path = FIXTURES / entry["file"]
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == entry["sha256"], path.name
+        expected = entry["expected"]
+        for key, schema in (
+            ("scan", "Scan"),
+            ("detections", "DetectionList"),
+            ("anomalies", "AnomalyList"),
+        ):
+            Draft202012Validator(
+                {"$ref": f"#/components/schemas/{schema}", "components": components},
+                format_checker=Draft202012Validator.FORMAT_CHECKER,
+            ).validate(expected[key])
+
+        scan = expected["scan"]
+        meta = scan["evidence_metadata"]
+        with Image.open(path) as photo:
+            photo.load()
+            assert photo.format == "JPEG"
+            assert photo.getexif().get(274, 1) == 1
+            assert photo.size == (meta["oriented_image_width"], meta["oriented_image_height"])
+        assert scan["model_version"] == manifest["fixture_version"]
+        assert scan["inference_source"] == "fixture"
+        detections = expected["detections"]["items"]
+        detection_ids = {item["id"] for item in detections}
+        assert len(detection_ids) == len(detections)
+        for item in detections:
+            x1, y1, x2, y2 = item["bbox_normalized"]
+            assert x1 < x2 and y1 < y2
+            assert item["scan_id"] == scan["id"]
+            assert item["source"] == "fixture"
+            assert item["model_version"] == manifest["fixture_version"]
+        anomalies = expected["anomalies"]["items"]
+        assert len(anomalies) == scan["anomaly_count"]
+        for item in anomalies:
+            assert item["scan_id"] == scan["id"]
+            assert set(item["evidence_detection_ids"]) <= detection_ids
+
+    assert full["expected"]["scan"]["id"] == seed["GOLDEN_SCAN"]
+    assert full["expected"]["scan"]["quality_status"] == "OK"
+    items = full["expected"]["detections"]["items"]
+    assert sum(item["sku_id"] == seed["PRODUCT_01"] for item in items) == 2
+    assert sum(item["sku_id"] == seed["PRODUCT_02"] for item in items) == 3
+    (alert,) = full["expected"]["anomalies"]["items"]
+    assert alert["type"] == "MISSING_FACINGS" and alert["status"] == "OPEN"
+    assert alert["planogram_slot_id"] == seed["SLOT_A"]
+    assert (alert["expected_facings"], alert["observed_facings"]) == (4, 2)
+    assert cropped["expected"]["scan"]["quality_status"] == "INCONCLUSIVE"
+    assert cropped["expected"]["scan"]["evidence_metadata"]["quality_reason_codes"] == [
+        "INCOMPLETE_COVERAGE"
+    ]
+    assert cropped["expected"]["anomalies"]["items"] == []
+    print("2 canonical JPEG digests, dimensions and fixture results passed")
 
 
 def main() -> None:
@@ -274,6 +338,7 @@ def main() -> None:
         ]
     )
     print(f"{len(cases)} contract examples and 4 operation/header assertions passed")
+    validate_fixture_assets(components)
 
 
 if __name__ == "__main__":

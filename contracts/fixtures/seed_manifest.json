@@ -1,0 +1,307 @@
+{
+  "fixture_version": "fixture-1",
+  "test_clock": "2026-11-04T06:00:00Z",
+  "seed_ids": {
+    "DEMO_TENANT": "10000000-0000-4000-8000-000000000001",
+    "FOREIGN_TENANT": "10000000-0000-4000-8000-000000000002",
+    "DEMO_STORE": "20000000-0000-4000-8000-000000000001",
+    "FOREIGN_STORE": "20000000-0000-4000-8000-000000000002",
+    "SAME_TENANT_DENIED_STORE": "20000000-0000-4000-8000-000000000003",
+    "ASSOCIATE": "30000000-0000-4000-8000-000000000001",
+    "MANAGER": "30000000-0000-4000-8000-000000000002",
+    "ADMIN": "30000000-0000-4000-8000-000000000003",
+    "OTHER_ASSOCIATE": "30000000-0000-4000-8000-000000000004",
+    "INACTIVE_MEMBER": "30000000-0000-4000-8000-000000000005",
+    "SHELF_A1": "40000000-0000-4000-8000-000000000001",
+    "SHELF_A2": "40000000-0000-4000-8000-000000000002",
+    "SLOT_A": "50000000-0000-4000-8000-000000000001",
+    "SLOT_B": "50000000-0000-4000-8000-000000000002",
+    "PLANOGRAM_V1": "60000000-0000-4000-8000-000000000001",
+    "PRODUCT_01": "70000000-0000-4000-8000-000000000001",
+    "PRODUCT_02": "70000000-0000-4000-8000-000000000002",
+    "PRODUCT_03": "70000000-0000-4000-8000-000000000003",
+    "PRODUCT_04": "70000000-0000-4000-8000-000000000004",
+    "PRODUCT_05": "70000000-0000-4000-8000-000000000005",
+    "PRODUCT_06": "70000000-0000-4000-8000-000000000006",
+    "PRODUCT_07": "70000000-0000-4000-8000-000000000007",
+    "PRODUCT_08": "70000000-0000-4000-8000-000000000008",
+    "PRODUCT_09": "70000000-0000-4000-8000-000000000009",
+    "PRODUCT_10": "70000000-0000-4000-8000-000000000010",
+    "PRODUCT_11": "70000000-0000-4000-8000-000000000011",
+    "PRODUCT_12": "70000000-0000-4000-8000-000000000012",
+    "HISTORICAL_TASK": "80000000-0000-4000-8000-000000000001",
+    "RUN": "90000000-0000-4000-8000-000000000001",
+    "PROPOSAL": "a0000000-0000-4000-8000-000000000001",
+    "GOLDEN_SCAN": "b0000000-0000-4000-8000-000000000001"
+  },
+  "images": [
+    {
+      "file": "fixture_good_full_shelf.jpg",
+      "sha256": "6baf6e5734550609651e2d9c88441b1d68ee33041bc84e2c284db856001812a7",
+      "expected": {
+        "scan": {
+          "id": "b0000000-0000-4000-8000-000000000001",
+          "store_id": "20000000-0000-4000-8000-000000000001",
+          "shelf_id": "40000000-0000-4000-8000-000000000001",
+          "actor_user_id": "30000000-0000-4000-8000-000000000001",
+          "planogram_version_id": "60000000-0000-4000-8000-000000000001",
+          "status": "ANALYZED",
+          "anomaly_count": 1,
+          "version": 1,
+          "created_at": "2026-11-04T06:00:00Z",
+          "updated_at": "2026-11-04T06:00:00Z",
+          "quality_status": "OK",
+          "inference_source": "fixture",
+          "model_version": "fixture-1",
+          "evidence_metadata": {
+            "oriented_image_width": 640,
+            "oriented_image_height": 480,
+            "quality_reason_codes": [],
+            "preprocessing_version": "1",
+            "rule_version": "1",
+            "reference_gallery_version": null,
+            "planogram_snapshot": {
+              "id": "60000000-0000-4000-8000-000000000001",
+              "shelf_id": "40000000-0000-4000-8000-000000000001",
+              "version_number": 1,
+              "slots": [
+                {
+                  "id": "50000000-0000-4000-8000-000000000001",
+                  "row_no": 0,
+                  "col_no": 0,
+                  "product_id": "70000000-0000-4000-8000-000000000001",
+                  "expected_facings": 4,
+                  "zone_polygon": [
+                    [0.08125, 0.266667],
+                    [0.501563, 0.266667],
+                    [0.501563, 0.733333],
+                    [0.08125, 0.733333]
+                  ]
+                },
+                {
+                  "id": "50000000-0000-4000-8000-000000000002",
+                  "row_no": 0,
+                  "col_no": 1,
+                  "product_id": "70000000-0000-4000-8000-000000000002",
+                  "expected_facings": 3,
+                  "zone_polygon": [
+                    [0.507813, 0.266667],
+                    [0.91875, 0.266667],
+                    [0.91875, 0.733333],
+                    [0.507813, 0.733333]
+                  ]
+                }
+              ]
+            }
+          },
+          "error_code": null
+        },
+        "detections": {
+          "items": [
+            {
+              "id": "c0000000-0000-4000-8000-000000000001",
+              "scan_id": "b0000000-0000-4000-8000-000000000001",
+              "sku_id": "70000000-0000-4000-8000-000000000001",
+              "bbox_normalized": [0.115625, 0.4, 0.19375, 0.71875],
+              "detection_score": 0.9,
+              "sku_confidence": 0.9,
+              "is_unknown": false,
+              "source": "fixture",
+              "model_version": "fixture-1",
+              "confidence_band": "HIGH"
+            },
+            {
+              "id": "c0000000-0000-4000-8000-000000000002",
+              "scan_id": "b0000000-0000-4000-8000-000000000001",
+              "sku_id": "70000000-0000-4000-8000-000000000001",
+              "bbox_normalized": [0.210938, 0.4, 0.289063, 0.71875],
+              "detection_score": 0.9,
+              "sku_confidence": 0.9,
+              "is_unknown": false,
+              "source": "fixture",
+              "model_version": "fixture-1",
+              "confidence_band": "HIGH"
+            },
+            {
+              "id": "c0000000-0000-4000-8000-000000000003",
+              "scan_id": "b0000000-0000-4000-8000-000000000001",
+              "sku_id": "70000000-0000-4000-8000-000000000002",
+              "bbox_normalized": [0.55, 0.472917, 0.645312, 0.71875],
+              "detection_score": 0.9,
+              "sku_confidence": 0.9,
+              "is_unknown": false,
+              "source": "fixture",
+              "model_version": "fixture-1",
+              "confidence_band": "HIGH"
+            },
+            {
+              "id": "c0000000-0000-4000-8000-000000000004",
+              "scan_id": "b0000000-0000-4000-8000-000000000001",
+              "sku_id": "70000000-0000-4000-8000-000000000002",
+              "bbox_normalized": [0.670312, 0.472917, 0.765625, 0.71875],
+              "detection_score": 0.9,
+              "sku_confidence": 0.9,
+              "is_unknown": false,
+              "source": "fixture",
+              "model_version": "fixture-1",
+              "confidence_band": "HIGH"
+            },
+            {
+              "id": "c0000000-0000-4000-8000-000000000005",
+              "scan_id": "b0000000-0000-4000-8000-000000000001",
+              "sku_id": "70000000-0000-4000-8000-000000000002",
+              "bbox_normalized": [0.790625, 0.472917, 0.885938, 0.71875],
+              "detection_score": 0.9,
+              "sku_confidence": 0.9,
+              "is_unknown": false,
+              "source": "fixture",
+              "model_version": "fixture-1",
+              "confidence_band": "HIGH"
+            }
+          ]
+        },
+        "anomalies": {
+          "items": [
+            {
+              "id": "d0000000-0000-4000-8000-000000000001",
+              "scan_id": "b0000000-0000-4000-8000-000000000001",
+              "type": "MISSING_FACINGS",
+              "status": "OPEN",
+              "planogram_slot_id": "50000000-0000-4000-8000-000000000001",
+              "expected_facings": 4,
+              "observed_facings": 2,
+              "confidence_band": "HIGH",
+              "evidence_detection_ids": [
+                "c0000000-0000-4000-8000-000000000001",
+                "c0000000-0000-4000-8000-000000000002"
+              ],
+              "version": 1
+            }
+          ],
+          "next_cursor": null
+        }
+      }
+    },
+    {
+      "file": "fixture_cropped.jpg",
+      "sha256": "71fc0abd0ef96ad3036eed637679d4ee643521e0615d05d970e37b5ce6273153",
+      "expected": {
+        "scan": {
+          "id": "b0000000-0000-4000-8000-000000000002",
+          "store_id": "20000000-0000-4000-8000-000000000001",
+          "shelf_id": "40000000-0000-4000-8000-000000000001",
+          "actor_user_id": "30000000-0000-4000-8000-000000000001",
+          "planogram_version_id": "60000000-0000-4000-8000-000000000001",
+          "status": "ANALYZED",
+          "anomaly_count": 0,
+          "version": 1,
+          "created_at": "2026-11-04T06:00:00Z",
+          "updated_at": "2026-11-04T06:00:00Z",
+          "quality_status": "INCONCLUSIVE",
+          "inference_source": "fixture",
+          "model_version": "fixture-1",
+          "evidence_metadata": {
+            "oriented_image_width": 492,
+            "oriented_image_height": 480,
+            "quality_reason_codes": [
+              "INCOMPLETE_COVERAGE"
+            ],
+            "preprocessing_version": "1",
+            "rule_version": "1",
+            "reference_gallery_version": null,
+            "planogram_snapshot": {
+              "id": "60000000-0000-4000-8000-000000000001",
+              "shelf_id": "40000000-0000-4000-8000-000000000001",
+              "version_number": 1,
+              "slots": [
+                {
+                  "id": "50000000-0000-4000-8000-000000000001",
+                  "row_no": 0,
+                  "col_no": 0,
+                  "product_id": "70000000-0000-4000-8000-000000000001",
+                  "expected_facings": 4,
+                  "zone_polygon": [
+                    [0.08125, 0.266667],
+                    [0.501563, 0.266667],
+                    [0.501563, 0.733333],
+                    [0.08125, 0.733333]
+                  ]
+                },
+                {
+                  "id": "50000000-0000-4000-8000-000000000002",
+                  "row_no": 0,
+                  "col_no": 1,
+                  "product_id": "70000000-0000-4000-8000-000000000002",
+                  "expected_facings": 3,
+                  "zone_polygon": [
+                    [0.507813, 0.266667],
+                    [0.91875, 0.266667],
+                    [0.91875, 0.733333],
+                    [0.507813, 0.733333]
+                  ]
+                }
+              ]
+            }
+          },
+          "error_code": null
+        },
+        "detections": {
+          "items": [
+            {
+              "id": "c0000000-0000-4000-8000-000000000006",
+              "scan_id": "b0000000-0000-4000-8000-000000000002",
+              "sku_id": null,
+              "bbox_normalized": [0, 0.4, 0.075203, 0.71875],
+              "detection_score": 0.9,
+              "sku_confidence": null,
+              "is_unknown": true,
+              "source": "fixture",
+              "model_version": "fixture-1",
+              "confidence_band": "UNKNOWN"
+            },
+            {
+              "id": "c0000000-0000-4000-8000-000000000007",
+              "scan_id": "b0000000-0000-4000-8000-000000000002",
+              "sku_id": "70000000-0000-4000-8000-000000000002",
+              "bbox_normalized": [0.414634, 0.472917, 0.538618, 0.71875],
+              "detection_score": 0.9,
+              "sku_confidence": 0.9,
+              "is_unknown": false,
+              "source": "fixture",
+              "model_version": "fixture-1",
+              "confidence_band": "HIGH"
+            },
+            {
+              "id": "c0000000-0000-4000-8000-000000000008",
+              "scan_id": "b0000000-0000-4000-8000-000000000002",
+              "sku_id": "70000000-0000-4000-8000-000000000002",
+              "bbox_normalized": [0.571138, 0.472917, 0.695122, 0.71875],
+              "detection_score": 0.9,
+              "sku_confidence": 0.9,
+              "is_unknown": false,
+              "source": "fixture",
+              "model_version": "fixture-1",
+              "confidence_band": "HIGH"
+            },
+            {
+              "id": "c0000000-0000-4000-8000-000000000009",
+              "scan_id": "b0000000-0000-4000-8000-000000000002",
+              "sku_id": "70000000-0000-4000-8000-000000000002",
+              "bbox_normalized": [0.727642, 0.472917, 0.851626, 0.71875],
+              "detection_score": 0.9,
+              "sku_confidence": 0.9,
+              "is_unknown": false,
+              "source": "fixture",
+              "model_version": "fixture-1",
+              "confidence_band": "HIGH"
+            }
+          ]
+        },
+        "anomalies": {
+          "items": [],
+          "next_cursor": null
+        }
+      }
+    }
+  ]
+}

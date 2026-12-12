@@ -1,0 +1,15 @@
+**
+!pyproject.toml
+!uv.lock
+!services/
+!services/api/
+!services/api/pyproject.toml
+!services/api/src/
+!services/api/src/**/*.py
+!services/worker/
+!services/worker/pyproject.toml
+!services/worker/src/
+!services/worker/src/**/*.py
+!infra/
+!infra/docker/
+!infra/docker/runtime.Dockerfile

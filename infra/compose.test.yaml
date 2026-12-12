@@ -1,0 +1,11 @@
+services:
+  postgres:
+    ports: !reset []
+  garage:
+    ports: !override
+      - "127.0.0.1::3900"
+  api:
+    environment:
+      APP_ENV: test
+    ports: !override
+      - "127.0.0.1::8000"

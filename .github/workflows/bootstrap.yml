@@ -26,3 +26,14 @@ jobs:
       - name: Check API code and tests
         shell: pwsh
         run: ./scripts/check.ps1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24.22.3"
+      - name: Check frozen contract and canonical fixtures
+        run: |
+          npx --yes @redocly/cli@2.88.0 lint contracts/openapi.yaml --extends minimal
+          npx --yes openapi-typescript@7.10.1 contracts/openapi.yaml --array-length --output contracts/generated/typescript/schema.d.ts --check
+          npx --yes --package typescript@5.9.3 tsc --strict --noEmit contracts/fixtures/types.ts
+          uv run --no-project contracts/fixtures/validate.py
+      - name: Verify isolated runtime and private storage
+        run: uv run --frozen --package shelfpilot-api --extra dev python scripts/bootstrap-runtime.py --test

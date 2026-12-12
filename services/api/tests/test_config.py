@@ -13,6 +13,19 @@ def test_default_settings() -> None:
     assert settings.llm_provider == "disabled"
     assert settings.image_max_bytes == MAX_IMAGE_BYTES
     assert settings.database_url is None
+    assert settings.redis_url is None
+
+
+def test_redis_url_preserves_secret_and_rejects_wrong_scheme(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("REDIS_URL", "redis://:unit-test-only@redis:6379/0")
+    assert "unit-test-only" not in repr(Settings())
+
+    monkeypatch.setenv("REDIS_URL", "https://unit-test-only@redis:6379/0")
+    with pytest.raises(ValidationError, match="valid Redis URL") as error:
+        Settings()
+    assert "unit-test-only" not in str(error.value)
 
 
 def test_environment_overrides_defaults(monkeypatch: pytest.MonkeyPatch) -> None:

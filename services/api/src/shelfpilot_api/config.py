@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, RedisDsn, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
@@ -22,6 +22,17 @@ class Settings(BaseSettings):
     llm_provider: Literal["disabled"] = "disabled"
     image_max_bytes: int = Field(default=MAX_IMAGE_BYTES, ge=1, le=MAX_IMAGE_BYTES)
     database_url: SecretStr | None = None
+    redis_url: SecretStr | None = None
+
+    @field_validator("redis_url")
+    @classmethod
+    def validate_redis_url(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is not None:
+            try:
+                RedisDsn(value.get_secret_value())
+            except ValueError:
+                raise ValueError("REDIS_URL must be a valid Redis URL.") from None
+        return value
 
     @field_validator("database_url")
     @classmethod
