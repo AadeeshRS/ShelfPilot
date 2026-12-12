@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: ShelfPilot API
-  version: 1.0.0
-  description: Normative v1 wire contract. Auth is OIDC JWT; tenant/store scope enforced server-side. Responses
-    are proposals, not proof of live implementation.
+  version: 1.1.0
+  description: >-
+    Normative v1 wire contract. The backend verifies OIDC JWTs and enforces tenant and store scope.
 servers:
 - url: https://api.example.invalid
   description: Replace with local/staging base URL
@@ -11,14 +11,23 @@ security:
 - bearerAuth: []
 tags:
 - name: Identity
+  description: Signed-in identity and active store memberships.
 - name: Catalog
+  description: Store shelves, planograms and the tenant product catalog.
 - name: Scans
+  description: Image upload, scan processing and evidence access.
 - name: Anomalies
+  description: Scan discrepancies and human verification.
 - name: Agents
+  description: Scoped read-only investigations.
 - name: Proposals
+  description: Restocking proposals and approval decisions.
 - name: Tasks
+  description: Assignment and progress for internal work.
 - name: Metrics
+  description: Store operational counts.
 - name: Health
+  description: Public process and dependency probes.
 paths:
   /v1/me:
     get:
@@ -41,12 +50,12 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters: []
   /v1/stores:
     get:
@@ -69,12 +78,12 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters: []
   /v1/stores/{store_id}/shelves:
     get:
@@ -93,16 +102,18 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters:
       - $ref: '#/components/parameters/StoreId'
   /v1/stores/{store_id}/shelves/{shelf_id}/planogram:
@@ -122,16 +133,18 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters:
       - $ref: '#/components/parameters/StoreId'
       - $ref: '#/components/parameters/ShelfId'
@@ -152,18 +165,22 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters:
       - $ref: '#/components/parameters/StoreId'
+      description: >-
+        Lists the active tenant catalog visible to this store.
   /v1/stores/{store_id}/scans:
     post:
       operationId: createScan
@@ -181,16 +198,18 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters:
       - $ref: '#/components/parameters/StoreId'
       - $ref: '#/components/parameters/IdempotencyKey'
@@ -216,12 +235,42 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters:
       - $ref: '#/components/parameters/StoreId'
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/ScanStatus'
+      - name: created_after
+        in: query
+        schema:
+          type: string
+          format: date-time
+        description: >-
+          Inclusive UTC lower bound.
+      - name: created_before
+        in: query
+        schema:
+          type: string
+          format: date-time
+        description: >-
+          Exclusive UTC upper bound.
+      - $ref: '#/components/parameters/ListLimit'
+      - $ref: '#/components/parameters/ListCursor'
+      description: >-
+        Ordered by created_at descending, then id descending. Invalid or mismatched cursors return 422.
   /v1/stores/{store_id}/scans/{scan_id}/upload-complete:
     post:
       operationId: completeScanUpload
@@ -230,7 +279,8 @@ paths:
       summary: Verify upload and queue exactly once
       responses:
         '202':
-          description: Success
+          description: >-
+            Queued successfully or replayed with the original status and body.
           content:
             application/json:
               schema:
@@ -239,16 +289,18 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters:
       - $ref: '#/components/parameters/StoreId'
       - $ref: '#/components/parameters/ScanId'
@@ -276,16 +328,18 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters:
       - $ref: '#/components/parameters/StoreId'
       - $ref: '#/components/parameters/ScanId'
@@ -306,16 +360,18 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters:
       - $ref: '#/components/parameters/StoreId'
       - $ref: '#/components/parameters/ScanId'
@@ -336,16 +392,18 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters:
       - $ref: '#/components/parameters/StoreId'
       - name: scan_id
@@ -354,6 +412,18 @@ paths:
           type: string
           format: uuid
         required: false
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/AnomalyStatus'
+      - name: type
+        in: query
+        schema:
+          $ref: '#/components/schemas/AnomalyType'
+      - $ref: '#/components/parameters/ListLimit'
+      - $ref: '#/components/parameters/ListCursor'
+      description: >-
+        Ordered by created_at descending, then id descending. Invalid or mismatched cursors return 422.
   /v1/stores/{store_id}/anomalies/{anomaly_id}/decision:
     post:
       operationId: decideAnomaly
@@ -371,16 +441,18 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters:
       - $ref: '#/components/parameters/StoreId'
       - $ref: '#/components/parameters/AnomalyId'
@@ -391,6 +463,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/AnomalyDecisionRequest'
+      description: >-
+        Managers and admins may confirm or dismiss OPEN anomalies and resolve CONFIRMED anomalies. Resolution
+        requires human verification of the shelf condition.
   /v1/stores/{store_id}/agent-runs:
     post:
       operationId: startAgentRun
@@ -408,16 +483,18 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters:
       - $ref: '#/components/parameters/StoreId'
       - $ref: '#/components/parameters/IdempotencyKey'
@@ -427,6 +504,10 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/AgentRunCreateRequest'
+      description: >-
+        Manager/admin only. Only a confirmed MISSING_FACINGS anomaly with sufficient evidence and fresh
+        available stock for the full gap can yield a proposal. At most one active run or pending proposal
+        per anomaly. Read the latest nonfuture inventory snapshot at run start.
   /v1/stores/{store_id}/agent-runs/{run_id}:
     get:
       operationId: getAgentRun
@@ -444,16 +525,18 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters:
       - $ref: '#/components/parameters/StoreId'
       - $ref: '#/components/parameters/RunId'
@@ -474,18 +557,28 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters:
       - $ref: '#/components/parameters/StoreId'
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/ProposalStatus'
+      - $ref: '#/components/parameters/ListLimit'
+      - $ref: '#/components/parameters/ListCursor'
+      description: >-
+        Ordered by created_at descending, then id descending. Invalid or mismatched cursors return 422.
   /v1/stores/{store_id}/proposals/{proposal_id}/decision:
     post:
       operationId: decideProposal
@@ -503,16 +596,18 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters:
       - $ref: '#/components/parameters/StoreId'
       - $ref: '#/components/parameters/ProposalId'
@@ -524,6 +619,11 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ProposalDecisionRequest'
+      description: >-
+        Manager/admin only. Approval rechecks active membership, versions, expiry, verified coverage and
+        evidence, the published planogram, the latest nonfuture stock and active store assignment. It
+        serializes by anomaly and overlapping store/shelf/SKU, commits the decision and audit event with
+        at most one task per anomaly, and leaves inventory read-only. A changed prerequisite returns 409.
   /v1/stores/{store_id}/tasks:
     get:
       operationId: listTasks
@@ -541,18 +641,28 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters:
       - $ref: '#/components/parameters/StoreId'
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/TaskStatus'
+      - $ref: '#/components/parameters/ListLimit'
+      - $ref: '#/components/parameters/ListCursor'
+      description: >-
+        Ordered by created_at descending, then id descending. Invalid or mismatched cursors return 422.
   /v1/stores/{store_id}/tasks/{task_id}:
     patch:
       operationId: updateTask
@@ -570,16 +680,18 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters:
       - $ref: '#/components/parameters/StoreId'
       - $ref: '#/components/parameters/TaskId'
@@ -590,6 +702,10 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/TaskUpdateRequest'
+      description: >-
+        If-Match guards both progress and assignment. OPEN can become IN_PROGRESS, which can become DONE.
+        Managers and admins can cancel OPEN or IN_PROGRESS work. Assignment is checked against the task's
+        pre-transition state.
   /v1/stores/{store_id}/metrics/summary:
     get:
       operationId: getMetricsSummary
@@ -607,16 +723,18 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters:
       - $ref: '#/components/parameters/StoreId'
   /healthz:
@@ -629,11 +747,7 @@ paths:
         '200':
           description: Success
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
       parameters: []
       security: []
   /readyz:
@@ -644,13 +758,12 @@ paths:
       summary: Readiness, no auth
       responses:
         '200':
-          description: Success
+          description: >-
+            Required dependencies are ready.
         '500':
-          description: Internal error without sensitive details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters: []
       security: []
   /v1/stores/{store_id}/scans/{scan_id}/image-access:
@@ -670,10 +783,18 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters:
       - $ref: '#/components/parameters/StoreId'
       - $ref: '#/components/parameters/ScanId'
@@ -694,10 +815,18 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Validation'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
       parameters:
       - $ref: '#/components/parameters/StoreId'
       - $ref: '#/components/parameters/ScanId'
@@ -717,13 +846,35 @@ components:
           properties:
             code:
               type: string
+              enum:
+              - UNAUTHENTICATED
+              - FORBIDDEN
+              - NOT_FOUND
+              - CONFLICT
+              - VALIDATION_FAILED
+              - RATE_LIMITED
+              - INTERNAL_ERROR
+              - SERVICE_UNAVAILABLE
             message:
               type: string
             request_id:
               type: string
             details:
               type: object
-              properties: {}
+              properties:
+                current_version:
+                  type: integer
+                  minimum: 1
+                  description: Returned only on authorized version conflicts.
+                retryable:
+                  type: boolean
+                retry_after_seconds:
+                  type: integer
+                  minimum: 0
+                  maximum: 86400
+                reason_code:
+                  type: string
+                  pattern: ^[A-Z][A-Z0-9_]{0,63}$
               additionalProperties: false
           additionalProperties: false
           required:
@@ -851,6 +1002,20 @@ components:
         expected_facings:
           type: integer
           minimum: 0
+        zone_polygon:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+              minimum: 0
+              maximum: 1
+            minItems: 2
+            maxItems: 2
+          minItems: 3
+          description: >-
+            Vertices in perimeter order, each [x, y] normalized in the same oriented frame as detections.
+            The final vertex connects to the first.
       additionalProperties: false
       required:
       - id
@@ -858,6 +1023,7 @@ components:
       - col_no
       - product_id
       - expected_facings
+      - zone_polygon
     Planogram:
       type: object
       properties:
@@ -890,6 +1056,7 @@ components:
         size_bytes:
           type: integer
           minimum: 1
+          maximum: 8388608
         sha256:
           type: string
           pattern: ^[A-Fa-f0-9]{64}$
@@ -982,14 +1149,7 @@ components:
           type: string
           format: uuid
         status:
-          type: string
-          enum:
-          - CREATED
-          - UPLOADED
-          - QUEUED
-          - PROCESSING
-          - ANALYZED
-          - FAILED
+          $ref: '#/components/schemas/ScanStatus'
         quality_status:
           type:
           - string
@@ -998,6 +1158,7 @@ components:
           - OK
           - LOW_QUALITY
           - INCONCLUSIVE
+          - null
         inference_source:
           type:
           - string
@@ -1005,10 +1166,12 @@ components:
           enum:
           - fixture
           - server_model
+          - null
         model_version:
           type:
           - string
           - 'null'
+          minLength: 1
         anomaly_count:
           type: integer
           minimum: 0
@@ -1025,6 +1188,11 @@ components:
           type:
           - string
           - 'null'
+          minLength: 1
+        evidence_metadata:
+          anyOf:
+          - $ref: '#/components/schemas/ScanEvidenceMetadata'
+          - type: 'null'
       additionalProperties: false
       required:
       - id
@@ -1037,6 +1205,62 @@ components:
       - version
       - created_at
       - updated_at
+      - quality_status
+      - inference_source
+      - model_version
+      - evidence_metadata
+      - error_code
+      allOf:
+      - if:
+          properties:
+            status:
+              const: ANALYZED
+          required:
+          - status
+        then:
+          properties:
+            quality_status:
+              not:
+                type: 'null'
+            inference_source:
+              not:
+                type: 'null'
+            model_version:
+              not:
+                type: 'null'
+            evidence_metadata:
+              not:
+                type: 'null'
+            error_code:
+              type: 'null'
+        else:
+          properties:
+            quality_status:
+              type: 'null'
+            inference_source:
+              type: 'null'
+            model_version:
+              type: 'null'
+            evidence_metadata:
+              type: 'null'
+      - if:
+          properties:
+            status:
+              const: FAILED
+          required:
+          - status
+        then:
+          properties:
+            error_code:
+              type: string
+              minLength: 1
+        else:
+          properties:
+            error_code:
+              type: 'null'
+      description: >-
+        ANALYZED publishes atomic results. An unsupported fixture image is ANALYZED with INCONCLUSIVE
+        quality and fixture provenance, without detections or anomalies. FAILED records an error code.
     Detection:
       type: object
       properties:
@@ -1059,6 +1283,9 @@ components:
             maximum: 1
           minItems: 4
           maxItems: 4
+          description: >-
+            [x1, y1, x2, y2], relative to the oriented derivative, with the first corner above and left
+            of the second.
         detection_score:
           type: number
           minimum: 0
@@ -1078,6 +1305,13 @@ components:
           - server_model
         model_version:
           type: string
+        confidence_band:
+          type: string
+          enum:
+          - HIGH
+          - MEDIUM
+          - LOW
+          - UNKNOWN
       additionalProperties: false
       required:
       - id
@@ -1087,6 +1321,35 @@ components:
       - is_unknown
       - source
       - model_version
+      - sku_id
+      - sku_confidence
+      - confidence_band
+      allOf:
+      - if:
+          properties:
+            is_unknown:
+              const: true
+          required:
+          - is_unknown
+        then:
+          properties:
+            confidence_band:
+              const: UNKNOWN
+            sku_id:
+              type: 'null'
+        else:
+          properties:
+            confidence_band:
+              type: string
+              enum:
+              - HIGH
+              - MEDIUM
+              - LOW
+            sku_id:
+              type: string
+              format: uuid
+            sku_confidence:
+              type: number
     Anomaly:
       type: object
       properties:
@@ -1097,18 +1360,9 @@ components:
           type: string
           format: uuid
         type:
-          type: string
-          enum:
-          - MISSING_FACINGS
-          - MISPLACED_PRODUCT
-          - UNRECOGNIZED_PRODUCT
+          $ref: '#/components/schemas/AnomalyType'
         status:
-          type: string
-          enum:
-          - OPEN
-          - CONFIRMED
-          - DISMISSED
-          - RESOLVED
+          $ref: '#/components/schemas/AnomalyStatus'
         planogram_slot_id:
           type:
           - string
@@ -1158,10 +1412,40 @@ components:
           - RESOLVE
         reason:
           type: string
+        verification_acknowledged:
+          const: true
       additionalProperties: false
       required:
       - action
       - reason
+      allOf:
+      - if:
+          properties:
+            action:
+              const: RESOLVE
+          required:
+          - action
+        then:
+          required:
+          - verification_acknowledged
+          properties:
+            reason:
+              pattern: \S
+            verification_acknowledged:
+              const: true
+        else:
+          properties:
+            verification_acknowledged: false
+      - if:
+          properties:
+            action:
+              const: DISMISS
+          required:
+          - action
+        then:
+          properties:
+            reason:
+              pattern: \S
     AgentRunCreateRequest:
       type: object
       properties:
@@ -1204,6 +1488,7 @@ components:
           type:
           - string
           - 'null'
+          minLength: 1
         created_at:
           type: string
           format: date-time
@@ -1216,20 +1501,119 @@ components:
           - NEEDS_STOCK_CHECK
           - DUPLICATE_TASK
           - INSUFFICIENT_EVIDENCE
+          - null
         summary:
           type:
           - string
           - 'null'
+          minLength: 1
         evidence_refs:
           type: array
           items:
-            type: string
+            $ref: '#/components/schemas/EvidenceReference'
+          description: >-
+            Scoped resource references as resource_type:UUID.
+        execution_source:
+          type: string
+          enum:
+          - provider
+          - fixture
+          - rule_based
+        provider:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+        started_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        completed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        tool_call_summaries:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentToolCallSummary'
+          maxItems: 6
       additionalProperties: false
       required:
       - id
       - anomaly_id
       - status
       - created_at
+      - model
+      - prompt_version
+      - result_kind
+      - proposal_id
+      - summary
+      - evidence_refs
+      - error_code
+      - execution_source
+      - provider
+      - started_at
+      - completed_at
+      - tool_call_summaries
+      allOf:
+      - if:
+          properties:
+            status:
+              const: COMPLETED
+          required:
+          - status
+        then:
+          properties:
+            result_kind:
+              type: string
+            summary:
+              type: string
+              minLength: 1
+            started_at:
+              type: string
+              format: date-time
+            completed_at:
+              type: string
+              format: date-time
+        else:
+          properties:
+            result_kind:
+              type: 'null'
+      - if:
+          properties:
+            status:
+              const: FAILED
+          required:
+          - status
+        then:
+          properties:
+            error_code:
+              type: string
+              minLength: 1
+            completed_at:
+              type: string
+              format: date-time
+        else:
+          properties:
+            error_code:
+              type: 'null'
+      - if:
+          properties:
+            result_kind:
+              const: PROPOSAL_CREATED
+          required:
+          - result_kind
+        then:
+          properties:
+            proposal_id:
+              type: string
+              format: uuid
+        else:
+          properties:
+            proposal_id:
+              type: 'null'
     InventoryEvidence:
       type: object
       properties:
@@ -1253,6 +1637,9 @@ components:
           enum:
           - FRESH
           - STALE
+        snapshot_id:
+          type: string
+          format: uuid
       additionalProperties: false
       required:
       - on_hand
@@ -1260,6 +1647,7 @@ components:
       - observed_at
       - source
       - freshness
+      - snapshot_id
     Proposal:
       type: object
       properties:
@@ -1273,13 +1661,7 @@ components:
           type: string
           format: uuid
         status:
-          type: string
-          enum:
-          - PENDING_APPROVAL
-          - EXECUTED
-          - REJECTED
-          - EXPIRED
-          - FAILED
+          $ref: '#/components/schemas/ProposalStatus'
         product_id:
           type: string
           format: uuid
@@ -1299,7 +1681,9 @@ components:
         evidence_refs:
           type: array
           items:
-            type: string
+            $ref: '#/components/schemas/EvidenceReference'
+          description: >-
+            Scoped resource references as resource_type:UUID.
         uncertainties:
           type: array
           items:
@@ -1325,6 +1709,12 @@ components:
       - evidence_refs
       - expires_at
       - version
+      - priority
+      - uncertainties
+      - inventory
+      description: >-
+        One live proposal per confirmed anomaly. Proposals expire after 30 minutes. The quantity is a
+        visible facing work target.
     ProposalDecisionRequest:
       type: object
       properties:
@@ -1368,6 +1758,23 @@ components:
       - proposal_id
       - status
       - version
+      - task_id
+      allOf:
+      - if:
+          properties:
+            status:
+              const: EXECUTED
+          required:
+          - status
+        then:
+          properties:
+            task_id:
+              type: string
+              format: uuid
+        else:
+          properties:
+            task_id:
+              type: 'null'
     Task:
       type: object
       properties:
@@ -1378,8 +1785,13 @@ components:
           type: string
           format: uuid
         proposal_id:
-          type: string
+          type:
+          - string
+          - 'null'
           format: uuid
+          description: >-
+            Null for Phase 1 seeded demo tasks. Tasks created by approval carry the executed proposal
+            ID.
         product_id:
           type: string
           format: uuid
@@ -1390,12 +1802,7 @@ components:
           type: integer
           minimum: 1
         status:
-          type: string
-          enum:
-          - OPEN
-          - IN_PROGRESS
-          - DONE
-          - CANCELLED
+          $ref: '#/components/schemas/TaskStatus'
         assignee_user_id:
           type:
           - string
@@ -1422,6 +1829,7 @@ components:
       - version
       - created_at
       - updated_at
+      - assignee_user_id
     TaskUpdateRequest:
       type: object
       properties:
@@ -1433,9 +1841,37 @@ components:
           - CANCELLED
         note:
           type: string
+        assignee_user_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
       additionalProperties: false
-      required:
-      - status
+      description: >-
+        Supply a state transition or an assignment change. A note accompanies a change. Only managers
+        and admins may assign or unassign an OPEN task, and only to an active store member. Associates
+        may progress their own tasks.
+      allOf:
+      - anyOf:
+        - type: object
+          properties:
+            status:
+              type: string
+              enum:
+              - IN_PROGRESS
+              - DONE
+              - CANCELLED
+          required:
+          - status
+        - type: object
+          properties:
+            assignee_user_id:
+              type:
+              - string
+              - 'null'
+              format: uuid
+          required:
+          - assignee_user_id
     MetricsSummary:
       type: object
       properties:
@@ -1460,6 +1896,21 @@ components:
         computed_at:
           type: string
           format: date-time
+        tasks_done:
+          type: integer
+          minimum: 0
+        tasks_cancelled:
+          type: integer
+          minimum: 0
+        window_start:
+          type: string
+          format: date-time
+        window_end:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+          minLength: 1
       additionalProperties: false
       required:
       - scans_today
@@ -1469,6 +1920,15 @@ components:
       - tasks_in_progress
       - scan_failures_today
       - computed_at
+      - tasks_done
+      - tasks_cancelled
+      - window_start
+      - window_end
+      - timezone
+      description: >-
+        Scan counts and failures use the inclusive start and exclusive end of the current store-local
+        day. Timestamps are UTC, timezone is an IANA identifier, and work counts reflect persisted states
+        as of computed_at.
     StoreList:
       type: object
       properties:
@@ -1516,9 +1976,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Anomaly'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 1024
+          description: >-
+            Null after the last accessible item.
       additionalProperties: false
       required:
       - items
+      - next_cursor
     ProposalList:
       type: object
       properties:
@@ -1526,9 +1995,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Proposal'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 1024
+          description: >-
+            Null after the last accessible item.
       additionalProperties: false
       required:
       - items
+      - next_cursor
     TaskList:
       type: object
       properties:
@@ -1536,9 +2014,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Task'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 1024
+          description: >-
+            Null after the last accessible item.
       additionalProperties: false
       required:
       - items
+      - next_cursor
     ScanList:
       type: object
       properties:
@@ -1546,9 +2033,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Scan'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 1024
+          description: >-
+            Null after the last accessible item.
       additionalProperties: false
       required:
       - items
+      - next_cursor
     ImageAccess:
       type: object
       properties:
@@ -1562,6 +2058,125 @@ components:
       required:
       - url
       - expires_at
+    ScanStatus:
+      type: string
+      enum:
+      - CREATED
+      - UPLOADED
+      - QUEUED
+      - PROCESSING
+      - ANALYZED
+      - FAILED
+    AnomalyStatus:
+      type: string
+      enum:
+      - OPEN
+      - CONFIRMED
+      - DISMISSED
+      - RESOLVED
+    AnomalyType:
+      type: string
+      enum:
+      - MISSING_FACINGS
+      - MISPLACED_PRODUCT
+      - UNRECOGNIZED_PRODUCT
+    ProposalStatus:
+      type: string
+      enum:
+      - PENDING_APPROVAL
+      - EXECUTED
+      - REJECTED
+      - EXPIRED
+      - FAILED
+    TaskStatus:
+      type: string
+      enum:
+      - OPEN
+      - IN_PROGRESS
+      - DONE
+      - CANCELLED
+    ScanEvidenceMetadata:
+      type: object
+      properties:
+        oriented_image_width:
+          type: integer
+          minimum: 1
+        oriented_image_height:
+          type: integer
+          minimum: 1
+        quality_reason_codes:
+          type: array
+          items:
+            type: string
+            enum:
+            - LOW_IMAGE_QUALITY
+            - INCOMPLETE_COVERAGE
+            - ALIGNMENT_UNRELIABLE
+            - RECOGNITION_UNRELIABLE
+            - UNSUPPORTED_FIXTURE
+            - UNKNOWN_PRODUCT
+          uniqueItems: true
+        preprocessing_version:
+          type: string
+          minLength: 1
+        rule_version:
+          type: string
+          minLength: 1
+        reference_gallery_version:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+        planogram_snapshot:
+          $ref: '#/components/schemas/Planogram'
+      additionalProperties: false
+      required:
+      - oriented_image_width
+      - oriented_image_height
+      - quality_reason_codes
+      - preprocessing_version
+      - rule_version
+      - reference_gallery_version
+      - planogram_snapshot
+      description: >-
+        The frozen planogram at capture time. Unseen zones cannot carry missing-facing overlays.
+    AgentToolCallSummary:
+      type: object
+      properties:
+        tool_name:
+          type: string
+          enum:
+          - get_confirmed_anomaly
+          - get_planogram_slot
+          - get_inventory_snapshot
+          - get_product
+          - get_scan_evidence
+          - get_recent_tasks_for_sku
+        evidence_refs:
+          type: array
+          items:
+            $ref: '#/components/schemas/EvidenceReference'
+        elapsed_ms:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum:
+          - SUCCESS
+          - FAILED
+          - DENIED
+      additionalProperties: false
+      required:
+      - tool_name
+      - evidence_refs
+      - elapsed_ms
+      - status
+      description: >-
+        Scoped evidence identifiers and timing only. Full prompts, raw results and signed URLs stay private.
+    EvidenceReference:
+      type: string
+      pattern:
+        ^(anomaly|scan|detection|planogram_slot|inventory_snapshot|product|task):[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$
   parameters:
     StoreId:
       name: store_id
@@ -1620,15 +2235,36 @@ components:
         type: string
         minLength: 1
         maxLength: 128
-      description: Opaque idempotency key scoped to user/store/route/body for 24h
+        pattern: ^[ -~]{1,128}$
+      description: >-
+        Scoped to store, user, method and route for 24 hours. The body and applicable If-Match form the
+        semantic request hash. After reauthorization, matching successful replay returns the original
+        HTTP status and body before any current-version check. A changed hash returns 409.
     IfMatch:
       name: If-Match
       in: header
       required: true
       schema:
         type: string
-        pattern: ^"[0-9]+"$
+        pattern: ^"[1-9][0-9]*"$
       description: Quoted numeric resource version
+    ListLimit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
+    ListCursor:
+      name: cursor
+      in: query
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 1024
+      description: >-
+        Opaque cursor scoped to the caller, authorized store, operation and filters.
   responses:
     Unauthorized:
       description: Invalid or missing token
@@ -1650,6 +2286,30 @@ components:
             $ref: '#/components/schemas/ErrorEnvelope'
     Validation:
       description: Input validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    NotFound:
+      description: Missing resource or resource concealed from the active caller
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    RateLimited:
+      description: Request exceeds the rate limit
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    InternalError:
+      description: Internal error with safe details
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Unavailable:
+      description: Service or required dependency temporarily unavailable
       content:
         application/json:
           schema:

@@ -1,7 +1,8 @@
 # ShelfPilot — AI-Powered Retail Shelf Operations
 
 **Version:** Planning specification v1.0 (2026-11-04)  
-**Status:** Architecture and contracts proposed; no application code implemented.  
+**Status:** Phase 1 backend baseline verified locally. Gate A awaits independent review. See [Start here](START_HERE.md) for the runnable setup and review steps.
+
 **Audience:** Product owner, independent reviewer/orchestrator, mobile/web agents, backend agent, CV/ML agent.
 
 ShelfPilot allows a store associate to scan a shelf with an Android phone, compares observed products to a planogram, surfaces evidence-backed discrepancies, and helps a store manager approve internal restocking tasks. A web dashboard exposes scans, alerts, tasks, and operational metrics. The AI agent is a *bounded assistant*, not an autonomous inventory writer.

@@ -20,6 +20,13 @@ htmlcov/
 .env.*
 !.env.example
 !.env.test.example
+!.env.database.example
+!.env.postgres.example
+
+# Local coding-agent configuration and generated runtime files
+/.agents/
+/.codex/
+/.github/modernize/.runtime/
 
 # Frontend dependencies and generated output
 node_modules/

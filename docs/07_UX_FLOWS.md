@@ -33,7 +33,7 @@ Login
 | Review photo | preview, shelf code, retake/submit, privacy note | too large, invalid image |
 | Upload | bytes/uploading, cancellable retry, no duplicate scans | network loss, expired presigned URL |
 | Processing | `QUEUED`, `PROCESSING`, retry guidance on `FAILED` | lost polling and app restart |
-| Results | annotated photo, detected counts, unknown items, confidence bands | low quality/inconclusive, no detections, fixture watermark |
+| Results | annotated photo, detected counts, unknown items, confidence bands | incomplete coverage, unsupported fixture input, no detections, fixture watermark |
 | My tasks | assigned task cards, state transitions | unauthorized/obsolete assignment |
 
 ### Image evidence overlay contract
@@ -56,15 +56,16 @@ Sign in -> Store selector
 ## Web component behavior
 
 - Sidebar with current store; metric cards show *actual source* and last updated time.
-- Scan detail has original image, bounding boxes, detect confidence/unknown status, rule engine reasoning and frozen planogram version.
+- Scan detail shows the oriented image derivative, bounding boxes, recognition confidence or unknown status, rule evidence and frozen planogram geometry.
 - Anomaly confirmation modal requires explicit confirmation, optional reason; `DISMISS` requires a reason. `RESOLVE` requires reason and verification acknowledgment.
 - Agent run card shows `QUEUED/RUNNING/COMPLETED/FAILED`, evidence IDs, short explanation, stale-data caveats and prompt/model versions in details.
 - Approval panel shows proposed **visible facings**, not purchase units; manager sees available stock, age/source, existing tasks, evidence and transaction result. Require deliberate click; disabled when not eligible.
-- Tasks board shows assignee, source anomaly, category, created time, status, history. No implicit change to inventory quantity when task reaches `DONE`.
+- The Phase 1 tasks board shows shelf, SKU, target facings, assignee, created time and status. Managers can assign an open demo task by entering an active seeded member UUID. While an assignment is saving, disable duplicate submission. On a version conflict, reload the current task and retain the entered UUID for review. Completing a task leaves inventory quantity unchanged. Source anomaly, category and audit history require a scoped response contract before they appear on the board.
 
 ## Design states, in plain language
 
 - `INCONCLUSIVE`: "The photo doesn't show enough of this shelf. Retake from farther back." (not "Shelf empty")
+- `UNSUPPORTED_FIXTURE`: "Photo uploaded. This demo only analyzes the provided sample images." Offer the sample-image path when it is available.
 - `UNKNOWN SKU`: "Product detected but not recognized. Review manually." (not "Wrong product")
 - `STALE INVENTORY`: "Last inventory record is over 24 hours old; check stock before proposing a restock task."
 - `PENDING_APPROVAL`: "Suggested task only. No staff task has been created yet."

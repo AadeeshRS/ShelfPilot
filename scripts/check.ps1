@@ -32,14 +32,14 @@ try {
     )
     Invoke-UvCheck -CheckArguments @(
         'python', '-c',
-        "import fastapi, httpx, pytest, uvicorn, shelfpilot_api; print('Package imports OK')"
+        "import fastapi, httpx2, pytest, uvicorn, shelfpilot_api; print('Package imports OK')"
     )
 
     if ($SetupOnly) {
-        Write-Host 'Setup checks passed. Application tests NOT RUN (typing files are placeholders).'
+        Write-Host 'Setup checks passed. Application tests were not requested.'
     }
     else {
-        Write-Host 'Running application tests. Empty test files intentionally fail this check.'
+        Write-Host 'Running application tests.'
         Invoke-UvCheck -CheckArguments @(
             'python', '-m', 'pytest',
             '-c', 'services/api/pyproject.toml', 'services/api/tests'

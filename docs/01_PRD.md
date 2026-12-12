@@ -18,11 +18,12 @@ A shelf may visually look underfilled or non-compliant, but staff must cross-ref
 |---|---:|---:|---:|
 | View assigned store/shelves/catalog | Yes | Yes | Yes |
 | Create/inspect own scan | Yes | Yes | Yes |
-| View other scans in same store | No (unless assigned) | Yes | Yes |
+| View other scans in same store | No | Yes | Yes |
 | Confirm/dismiss anomaly | No | Yes | Yes |
 | Request AI investigation | No | Yes | Yes |
 | Approve/reject agent proposal | No | Yes | Yes |
 | View and update assigned task progress | Yes | Yes | Yes |
+| Assign or unassign open tasks | No | Yes | Yes |
 | Manage catalog, planogram, membership, inventory snapshots | No | No | Yes |
 
 Role is evaluated per store membership in backend, not from arbitrary client claims.

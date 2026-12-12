@@ -25,9 +25,9 @@
 | `anomalies` | `scan_id`, `planogram_slot_id nullable`, `type`, `status`, `expected_facings`, `observed_facings`, `confidence_band`, `evidence_json`, `version`, `reviewed_by` | candidate alert / human verification |
 | `agent_runs` | `store_id`, `anomaly_id`, `status`, `langgraph_thread_id`, `provider`, `model`, `prompt_version`, `error_code`, `started_at`, `finished_at` | full run lifecycle and checkpoints |
 | `agent_proposals` | `agent_run_id`, `anomaly_id`, `status`, `product_id`, `quantity`, `reason`, `evidence_refs`, `expires_at`, `version` | no side effects until approved |
-| `tasks` | `store_id`, `proposal_id`, `assignee_user_id`, `product_id`, `quantity`, `status`, `completed_at`, `version` | unique `(proposal_id)` prevents duplicate approval tasks |
+| `tasks` | `store_id`, `shelf_id`, `proposal_id`, `anomaly_id`, `assignee_user_id`, `product_id`, `quantity`, `status`, `completed_at`, `version` | unique proposal and anomaly for executed work; seeded Phase 1 rows may omit both |
 | `audit_events` | `store_id`, `actor_user_id nullable`, `entity_type`, `entity_id`, `action`, `before_json`, `after_json`, `request_id`, `occurred_at` | append-only; no secrets or image bytes |
-| `idempotency_records` | `store_id`, `actor_user_id`, `method`, `route_key`, `idempotency_key`, `request_hash`, `response_json`, `expires_at` | unique composite, 24h TTL |
+| `idempotency_records` | `store_id`, `actor_user_id`, `method`, `route_key`, `idempotency_key`, `request_hash`, `response_status`, `response_json`, `expires_at` | unique scope/key, 24h TTL |
 | `outbox_events` | `event_type`, `aggregate_id`, `payload`, `published_at`, `attempts` | atomic DB outbox to queue (recommended) |
 
 ## Logical relationships
@@ -77,11 +77,11 @@ Only manager/admin may transition. `RESOLVED` means a human verified restoration
 
 - Agent run `QUEUED -> RUNNING -> COMPLETED|FAILED`.
 - Proposal `PENDING_APPROVAL -> EXECUTED|REJECTED|EXPIRED|FAILED`. `EXECUTED` means one internal task was created, **not** that stock was delivered.
-- Proposal can be `PENDING_APPROVAL` only if anomaly is `CONFIRMED`. One active proposal per `(anomaly_id, recommendation_revision)`; use explicit revision when regenerating.
+- An anomaly must be `CONFIRMED` for a pending proposal. Allow one active run or pending proposal per anomaly, and at most one executed task per anomaly. Reject or expire a stale pending proposal before re-investigating. Recurring work requires a new scan and anomaly.
 
 ## Task state machine
 
-`OPEN -> IN_PROGRESS -> DONE`, and `OPEN|IN_PROGRESS -> CANCELLED` by manager/admin. Assignee may transition to `IN_PROGRESS` or `DONE`; only assigned member or manager/admin may update.
+`OPEN -> IN_PROGRESS -> DONE`, and `OPEN|IN_PROGRESS -> CANCELLED` by manager/admin. Assignees may start or complete their own work. Managers/admins may assign or unassign while `OPEN`; assignment requires an active store member. Both progress and assignment use optimistic locking.
 
 ## Evidence and freshness rules
 
@@ -95,7 +95,7 @@ Only manager/admin may transition. `RESOLVED` means a human verified restoration
 1. `POST scans` inserts `scans` and idempotency record in one transaction; server returns one upload intent.
 2. `upload-complete` verifies object, updates status and writes outbox record atomically; relay publishes queue event with at-least-once delivery.
 3. Worker upserts by `(scan_id, model_version, detection_index)` in an idempotent transaction; scan status becomes `ANALYZED` once all observations commit.
-4. Proposal approve locks proposal row (`FOR UPDATE`), validates version/status and scope, inserts task unique on `proposal_id`, updates proposal and audit, commits in one transaction.
+4. Proposal approval locks the anomaly before run/proposal/task checks and serializes overlapping work by store, shelf and SKU. It rechecks current prerequisites and writes the decision, one anomaly-unique task and one audit event in the same transaction.
 
 ## Retention defaults proposed (configurable)
 

@@ -22,6 +22,18 @@ Decisions are **proposed/accepted for initial build** on 2026-11-04; changes req
 **Why:** transactions for approvals, private images, portability.  
 **Deferred:** vector DB service; pgvector only if retrieval experiments demonstrate value.
 
+### D04 amendment for review, 2026-12-12
+
+The owner approved Garage v2.6.0 for local development and ephemeral CI on 2026-12-12 UTC. Independent reviewer sign-off is pending. AWS S3 remains the staging and cloud store. Garage is AGPLv3 and its maintainers publish a single-node image and startup guide. Keep the local service unmodified and use synthetic data. The image is pinned to `dxflrs/garage@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013`. The tested linux/amd64 manifest was `sha256:353a3f29291482faa51ef34de76508e0df448d37842eeeef5f0b69a5f9274eb3`. [Maintainer image and license](https://hub.docker.com/r/dxflrs/garage) · [Single-node setup](https://garagehq.deuxfleurs.fr/documentation/quick-start/)
+
+A disposable loopback run using the verified amd64 layers and boto3 1.40.0 passed presigned PUT/GET, anonymous GET/list denial, GET expiry, HEAD size and SHA-256, and rejection of mismatched bytes with HTTP 400. A server-side copy kept the original sealed bytes after the incoming object was replaced. The test container was stopped and removed. No repository Compose service was added.
+
+Garage uses its own bucket permissions and lacks S3 object versioning. Use distinct incoming and sealed keys, authorize every URL in the API, and verify the sealed bytes before queueing. Expose only loopback S3 for local work and keep RPC and administration private. Only the Linux amd64 image was tested. Least-privilege app credentials and the Android/worker flow remain for bootstrap. [Garage S3 compatibility](https://garagehq.deuxfleurs.fr/documentation/reference-manual/s3-compatibility/) · [AWS presigned URL behavior](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html)
+
+**Dependency review evidence.** Grype 0.121.3 with the 2026-12-12 06:22:59 UTC database reported zero matches on the candidate image. Docker Scout's SBOM contained only the container entry, so the image scan gave no dependency-level assurance. A separate Grype scan of the upstream v2.6.0 `Cargo.lock` reported one high, one medium and four low matches. The high match concerns `rustls-webpki` 0.101.7 and availability. The lockfile covers dependencies for multiple build configurations, so it does not establish whether the affected code is reachable in the tested build. The reviewer should record whether the pinned build is acceptable for isolated local/CI use or requires a patched replacement. [Upstream lockfile](https://git.deuxfleurs.fr/Deuxfleurs/garage/raw/tag/v2.6.0/Cargo.lock) · [Upstream dependency advisory](https://github.com/advisories/GHSA-82j2-j2ch-gfr8) · [Grype documentation](https://oss.anchore.com/docs/guides/vulnerability/getting-started/)
+
+For the reviewed build, start an isolated instance with the official single-node configuration and the image digest above. The local executor probe can be repeated in this checkout with `.\.venv\Scripts\python.exe .venv/garage-compat-smoke.py`. Bootstrap should repeat the checks using the service and credentials selected for ShelfPilot.
+
 ## ADR-004: Supabase Auth with server-owned tenancy
 
 **Choice:** Supabase Auth configured with asymmetric JWT signing keys (ES256/RS256) verified against JWKS; PostgreSQL store membership is separate.  

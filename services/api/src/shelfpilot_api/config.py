@@ -1,0 +1,49 @@
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
+
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=(".env", ".env.database"),
+        env_file_encoding="utf-8",
+        extra="forbid",
+        hide_input_in_errors=True,
+    )
+
+    app_env: Literal["local", "test"] = "local"
+    inference_mode: Literal["fixture"] = "fixture"
+    llm_provider: Literal["disabled"] = "disabled"
+    image_max_bytes: int = Field(default=MAX_IMAGE_BYTES, ge=1, le=MAX_IMAGE_BYTES)
+    database_url: SecretStr | None = None
+
+    @field_validator("database_url")
+    @classmethod
+    def validate_database_url(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is None:
+            return None
+
+        try:
+            url = make_url(value.get_secret_value())
+        except (ArgumentError, ValueError):
+            raise ValueError("DATABASE_URL must be a valid PostgreSQL URL.") from None
+
+        if url.drivername != "postgresql+psycopg" or not all(
+            (url.host, url.database, url.username, url.password)
+        ):
+            raise ValueError(
+                "DATABASE_URL requires postgresql+psycopg, host, database, user and password."
+            )
+
+        return value
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

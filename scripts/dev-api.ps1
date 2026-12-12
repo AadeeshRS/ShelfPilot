@@ -8,7 +8,7 @@ $repositoryRoot = Split-Path -Parent $PSScriptRoot
 
 Push-Location -LiteralPath $repositoryRoot
 try {
-    Write-Host 'Starting the API. Complete main.py from START_HERE.md first.'
+    Write-Host "Starting the local API on 127.0.0.1:${Port}."
     $serverArguments = @(
         'run', '--frozen', '--package', 'shelfpilot-api', '--extra', 'dev',
         'uvicorn', 'shelfpilot_api.main:app', '--reload',

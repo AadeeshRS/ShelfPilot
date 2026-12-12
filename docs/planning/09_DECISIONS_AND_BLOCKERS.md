@@ -1,6 +1,11 @@
 # Decisions, change requests and blockers
 
-All decisions below are **PROPOSED / UNAPPROVED** unless explicitly identified as a reversible planning default. Planning completion does not release an implementation gate. Owner/reviewer records approver, timestamp, rationale, affected revision/hash and tests before releasing dependent work.
+Planning completion does not release an implementation gate. See the execution record below for the current owner decisions. Reviewer sign-off and dependent package releases are tracked independently.
+
+## Owner decisions, 2026-12-12 UTC
+
+- **D01–D03.** The owner approved CR01–CR06 for a contract revision and reviewer sign-off. OpenAPI v1.1.0 is the resulting review candidate. All existing routes and operation IDs are preserved. The [contract guide](../03_API_CONTRACT.md), [validation examples](../../contracts/fixtures/README.md) and [generated TypeScript](../../contracts/generated/typescript/README.md) describe the revision.
+- **D04.** The owner approved the [pinned Garage v2.6.0 build](../15_ADR.md#d04-amendment-for-review-2026-12-12) for local development and ephemeral CI on 2026-12-12 UTC. AWS S3 remains the staging and cloud store. The disposable compatibility probe passed. The reviewer still needs to approve the disposition as part of Gate A.
 
 ## Ranked decision register
 

@@ -8,6 +8,7 @@ dependencies = []
 [tool.uv]
 package = false
 required-version = "==0.12.5"
+link-mode = "copy"
 
 [tool.uv.workspace]
 members = ["services/api"]
