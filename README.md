@@ -1,7 +1,7 @@
 # ShelfPilot — AI-Powered Retail Shelf Operations
 
 **Version:** Planning specification v1.0 (2026-11-04)  
-**Status:** Phase 1 backend baseline verified locally. Gate A awaits independent review. See [Start here](START_HERE.md) for the runnable setup and review steps.
+**Status:** Phase 1 backend baseline verified locally. Gate A awaits independent review. See the [progress tracker](docs/planning/08_PROGRESS_TRACKER.md).
 
 **Audience:** Product owner, independent reviewer/orchestrator, mobile/web agents, backend agent, CV/ML agent.
 
@@ -9,7 +9,7 @@ ShelfPilot allows a store associate to scan a shelf with an Android phone, compa
 
 ## Read in this order
 
-1. [`AGENTS.md`](AGENTS.md): mandatory engineering rules and project-wide boundaries.
+1. [Local infrastructure](infra/README.md): PostgreSQL setup and integration checks.
 2. [`docs/00_PROJECT_CHARTER.md`](docs/00_PROJECT_CHARTER.md): product position, assumptions, decisions.
 3. [`docs/01_PRD.md`](docs/01_PRD.md): roles, use cases, features, scope, acceptance conditions.
 4. [`docs/02_ARCHITECTURE.md`](docs/02_ARCHITECTURE.md): system structure and sequence diagrams.
@@ -29,6 +29,18 @@ ShelfPilot allows a store associate to scan a shelf with an Android phone, compa
 18. [`docs/16_PRODUCT_BACKLOG.md`](docs/16_PRODUCT_BACKLOG.md): implementation-ready work items.
 19. [`docs/17_PORTFOLIO_DEMO.md`](docs/17_PORTFOLIO_DEMO.md): reproducible demo and eventual resume evidence.
 20. [`docs/18_LOCAL_DEVELOPMENT.md`](docs/18_LOCAL_DEVELOPMENT.md): proposed bootstrap and environment contracts.
+
+## Run the API locally
+
+From the repository root, use PowerShell with Python 3.12 and uv 0.12.5.
+
+~~~powershell
+.\scripts\setup.ps1
+.\scripts\check.ps1
+.\scripts\dev-api.ps1
+~~~
+
+The liveness probe is at `http://127.0.0.1:8000/healthz`.
 
 ## Fixed v1 vocabulary
 

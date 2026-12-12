@@ -27,6 +27,8 @@ htmlcov/
 /.agents/
 /.codex/
 /.github/modernize/.runtime/
+/AGENTS.md
+/START_HERE.md
 
 # Frontend dependencies and generated output
 node_modules/

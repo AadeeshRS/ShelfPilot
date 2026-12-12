@@ -26,7 +26,7 @@ The controlled-shelf idea is feasible as an evidence and task workflow. The larg
 | Worker, storage, ML, and agent | PostgreSQL is the only Compose service. Worker, ML, client generation, and fixture directories are reserved. Docs specify designs and targets. | Private object storage and RQ, fixture assets and worker, model/data pipeline, bounded investigation, approval transaction, and empirical evaluation. |
 | Release | Runbooks and demo script describe intended operations and evidence. | Staging, backups, recovery, observability, physical Android, and measured demo results. |
 
-The live checkout supersedes historical completion language in [README](../../README.md), [Start here](../../START_HERE.md), the [progress tracker](08_PROGRESS_TRACKER.md), and [Lesson 03](../lessons/03_POSTGRESQL_CONNECTION.md). The separate-copy lesson preview in Lesson 03 is historical evidence. Update the tracker and onboarding at the next verified checkpoint with the actual revision and test output.
+The live checkout supersedes historical completion language in [README](../../README.md), the [progress tracker](08_PROGRESS_TRACKER.md), and [Lesson 03](../lessons/03_POSTGRESQL_CONNECTION.md). The separate-copy lesson preview in Lesson 03 is historical evidence. Update the tracker and onboarding at the next verified checkpoint with the actual revision and test output.
 
 ### Review findings and evidence
 
@@ -60,7 +60,7 @@ No app server, database, queue, cloud deployment, or provider job was started du
 1. In [`main.py`](../../services/api/src/shelfpilot_api/main.py), restore the liveness decorator to the operation ID `getLiveness`. Preserve public empty HTTP 200, disabled generated docs endpoints, and the existing settings integration. Run the existing health and settings checks before introducing DB changes.
 2. Use [Lesson 03](../lessons/03_POSTGRESQL_CONNECTION.md) to extend [`config.py`](../../services/api/src/shelfpilot_api/config.py) and add the connection helpers in [`database.py`](../../services/api/src/shelfpilot_api/database.py). Validate the optional local application DB configuration, keep credentials out of redacted output, and preserve liveness when the database is unconfigured. Follow the lesson's engine/session cleanup and connectivity checks.
 3. Update [`conftest.py`](../../services/api/tests/conftest.py), [`test_config.py`](../../services/api/tests/test_config.py), [`test_database.py`](../../services/api/tests/test_database.py), and [`test_postgres.py`](../../services/api/tests/integration/test_postgres.py) as described in the lesson. Prove that unit tests cannot consume the developer's private DB configuration, and exercise the actual DB with the app role. Use the existing setup and integration scripts. If the daemon is unavailable, record that separately and keep prior database files and volume.
-4. Review, record the exact revision and command outputs in a dated handoff, and bring `START_HERE.md` and the tracker into line with that evidence. This lesson is part of partially completed P1-BE-001. Readiness, migrations, domain APIs, and Gate A decisions belong to the later assigned work below.
+4. Review, record the exact revision and command outputs in a dated handoff, and bring the README and tracker into line with that evidence. This lesson is part of partially completed P1-BE-001. Readiness, migrations, domain APIs, and Gate A decisions belong to the later assigned work below.
 
 Run from the repository root, after the corresponding change:
 

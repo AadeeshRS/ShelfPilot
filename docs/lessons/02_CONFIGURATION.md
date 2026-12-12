@@ -2,7 +2,7 @@
 
 This walkthrough records the original exercise. The configuration is now
 implemented and also reads the optional database settings from Lesson 03.
-See [Start here](../../START_HERE.md) for current checks.
+See the [repository README](../../README.md#run-the-api-locally) for current checks.
 
 Prerequisite verified on 2026-11-05: the first health slice passes lint,
 formatting, types and all four application tests. The user's curl output also
