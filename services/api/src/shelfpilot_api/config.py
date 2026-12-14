@@ -3,6 +3,7 @@ from typing import Literal
 
 from pydantic import Field, RedisDsn, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from redis.asyncio.connection import parse_url
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
 
@@ -28,8 +29,10 @@ class Settings(BaseSettings):
     @classmethod
     def validate_redis_url(cls, value: SecretStr | None) -> SecretStr | None:
         if value is not None:
+            url = value.get_secret_value()
             try:
-                RedisDsn(value.get_secret_value())
+                RedisDsn(url)
+                parse_url(url)
             except ValueError:
                 raise ValueError("REDIS_URL must be a valid Redis URL.") from None
         return value
