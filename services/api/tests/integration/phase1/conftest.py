@@ -1,13 +1,16 @@
 import json
 import os
 from collections.abc import Iterator
+from datetime import datetime
 from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
 from shelfpilot_api.config import Settings
 from shelfpilot_api.database import build_engine
+from shelfpilot_api.domain import Planogram
 from shelfpilot_api.seed import PROFILES, seed_identity
+from shelfpilot_api.seed_domain import seed_domain
 from sqlalchemy import Engine
 
 ROOT = Path(__file__).resolve().parents[5]
@@ -43,3 +46,7 @@ def seeded(
     for _ in range(2):
         with migration_engine.begin() as db:
             seed_identity(db, ids, subjects)
+            manifest = json.loads((ROOT / "contracts/fixtures/seed_manifest.json").read_text())
+            scan = manifest["images"][0]["expected"]["scan"]
+            fixture = Planogram.model_validate(scan["evidence_metadata"]["planogram_snapshot"])
+            seed_domain(db, ids, fixture, datetime.fromisoformat(manifest["test_clock"]))

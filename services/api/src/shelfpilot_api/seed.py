@@ -1,5 +1,6 @@
 import argparse
 import json
+from datetime import datetime
 from pathlib import Path
 from uuid import UUID
 
@@ -8,6 +9,8 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from shelfpilot_api.config import get_settings
 from shelfpilot_api.database import build_engine
+from shelfpilot_api.domain import Planogram
+from shelfpilot_api.seed_domain import seed_domain
 
 PROFILES = {
     "ASSOCIATE": ("Avery Patel", "ASSOCIATE", True),
@@ -70,7 +73,7 @@ def seed_identity(db: Connection, ids: dict[str, UUID], subjects: dict[str, UUID
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Seed the local demo identity data.")
+    parser = argparse.ArgumentParser(description="Seed local demo identities and domain data.")
     parser.add_argument("--subjects", required=True, type=Path, help="Private profile-to-UUID JSON")
     parser.add_argument(
         "--manifest", type=Path, default=Path("contracts/fixtures/seed_manifest.json")
@@ -83,23 +86,23 @@ def main() -> None:
         settings.model_copy(update={"database_url": settings.migration_database_url})
     )
     try:
-        ids = {
-            name: UUID(value)
-            for name, value in json.loads(args.manifest.read_text(encoding="utf-8"))[
-                "seed_ids"
-            ].items()
-        }
+        manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+        ids = {name: UUID(value) for name, value in manifest["seed_ids"].items()}
+        fixture = Planogram.model_validate(
+            manifest["images"][0]["expected"]["scan"]["evidence_metadata"]["planogram_snapshot"],
+        )
         subjects = {
             name: UUID(value)
             for name, value in json.loads(args.subjects.read_text(encoding="utf-8")).items()
         }
         with engine.begin() as db:
             seed_identity(db, ids, subjects)
-    except (OSError, ValueError, SQLAlchemyError):
+            seed_domain(db, ids, fixture, datetime.fromisoformat(manifest["test_clock"]))
+    except (OSError, KeyError, TypeError, ValueError, SQLAlchemyError):
         parser.exit(1, "Demo seed failed. Check the subject mapping, migration and seed role.\n")
     finally:
         engine.dispose()
-    print("Demo identity seed complete.")
+    print("Demo identity and domain seed complete.")
 
 
 if __name__ == "__main__":

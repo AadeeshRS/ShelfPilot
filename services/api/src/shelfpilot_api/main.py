@@ -3,6 +3,7 @@ from fastapi import FastAPI, Response, status
 from shelfpilot_api.auth import TokenVerifier
 from shelfpilot_api.config import get_settings
 from shelfpilot_api.database import build_engine
+from shelfpilot_api.domain import router as domain_router
 from shelfpilot_api.errors import install_errors
 from shelfpilot_api.identity import router as identity_router
 from shelfpilot_api.readiness import router as readiness_router
@@ -29,6 +30,7 @@ def create_app() -> FastAPI:
     install_errors(application)
     application.include_router(readiness_router)
     application.include_router(identity_router)
+    application.include_router(domain_router)
 
     @application.get("/healthz", operation_id="getLiveness", response_class=Response)
     def get_liveness() -> Response:
