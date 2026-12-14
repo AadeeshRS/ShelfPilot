@@ -155,9 +155,9 @@ function Workspace({ client, user, store, stores, select }: {
       {tab === "Scans" && (scanId ?
         <ScanDetail key={`${scanId}-${revision}`} client={client} store={store} scanId={scanId}
           products={products} back={() => setScanId("")} /> :
-        <Scans key={revision} client={client} store={store.id} shelves={shelves} open={openScan} />)}
+        <Scans key={revision} client={client} store={store} shelves={shelves} open={openScan} />)}
       {tab === "Anomalies" && <Anomalies key={revision} client={client} store={store.id} open={openScan} />}
-      {tab === "Tasks" && <Tasks key={revision} client={client} store={store.id} shelves={shelves} products={products} />}
+      {tab === "Tasks" && <Tasks key={revision} client={client} store={store} shelves={shelves} products={products} />}
     </main>
   </div>;
 }
@@ -179,19 +179,19 @@ function Overview({ client, store, shelves, open }: {
       <p>Updated {new Date(data.computed_at).toLocaleTimeString([], { timeZone: data.timezone })}
         {" · "}Store time ({data.timezone})</p>
     </section>}</State>
-    <section className="panel"><h2>Recent scans</h2><Scans client={client} store={store.id}
+    <section className="panel"><h2>Recent scans</h2><Scans client={client} store={store}
       shelves={shelves} open={open} recent /></section>
   </>;
 }
 
 function Scans({ client, store, shelves, open, recent = false }: {
-  client: Client; store: string; shelves: Map<string, string>; open: (id: string) => void; recent?: boolean;
+  client: Client; store: Wire["Store"]; shelves: Map<string, string>; open: (id: string) => void; recent?: boolean;
 }) {
   const [status, setStatus] = useState<Wire["ScanStatus"] | "">("");
   const [cursor, setCursor] = useState<string>();
   const data = useLoad(() => read(client.GET("/v1/stores/{store_id}/scans", { params: {
-    path: { store_id: store }, query: { limit: recent ? 5 : 20, status: status || undefined, cursor },
-  } })), `${store}/${status}/${cursor ?? ""}`);
+    path: { store_id: store.id }, query: { limit: recent ? 5 : 20, status: status || undefined, cursor },
+  } })), `${store.id}/${status}/${cursor ?? ""}`);
   return <>
     {!recent && <label className="filter">Scan status<select value={status}
       onChange={(event) => { setStatus(event.target.value as typeof status); setCursor(undefined); }}>
@@ -200,11 +200,11 @@ function Scans({ client, store, shelves, open, recent = false }: {
       )}</select></label>}
     <State data={data}>{(scans) => <>
       {scans.items.length ? <div className="table-wrap"><table>
-        <thead><tr><th>Shelf</th><th>Status</th><th>Quality</th><th>Issues</th><th>Captured</th><th>Evidence</th></tr></thead>
+        <thead><tr><th>Shelf</th><th>Status</th><th>Quality</th><th>Issues</th><th>Captured (store time)</th><th>Evidence</th></tr></thead>
         <tbody>{scans.items.map((scan) => <tr key={scan.id}>
           <th scope="row">{shelves.get(scan.shelf_id) ?? "Shelf"}</th><td><Status value={scan.status} /></td>
           <td>{scan.quality_status ? <Status value={scan.quality_status} /> : "—"}</td>
-          <td>{scan.anomaly_count}</td><td>{new Date(scan.created_at).toLocaleString()}</td>
+          <td>{scan.anomaly_count}</td><td>{new Date(scan.created_at).toLocaleString([], { timeZone: store.timezone })}</td>
           <td><button aria-label={`Open scan ${scan.id}`} onClick={() => open(scan.id)}>Open scan</button></td>
         </tr>)}</tbody>
       </table></div> : <p className="blank">No scans in this view. Capture a shelf on Android to get started.</p>}
@@ -302,16 +302,16 @@ function ScanDetail({ client, store, scanId, products, back }: {
 }
 
 function Tasks({ client, store, shelves, products }: {
-  client: Client; store: string; shelves: Map<string, string>; products: Map<string, string>;
+  client: Client; store: Wire["Store"]; shelves: Map<string, string>; products: Map<string, string>;
 }) {
   const [cursor, setCursor] = useState<string>();
   const [updates, update] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
-  const params = { store_id: store };
+  const params = { store_id: store.id };
   const data = useLoad(() => read(client.GET("/v1/stores/{store_id}/tasks", {
     params: { path: params, query: { limit: 20, cursor } },
-  })), cursor ?? store);
+  })), cursor ?? store.id);
   async function assign(task: Wire["Task"]) {
     setBusy(task.id);
     setMessage("");
@@ -341,7 +341,7 @@ function Tasks({ client, store, shelves, products }: {
         <thead><tr><th>Shelf and product</th><th>Facings</th><th>Status</th><th>Assignee</th></tr></thead>
         <tbody>{tasks.items.map((task) => <tr key={task.id}>
           <th scope="row">{shelves.get(task.shelf_id) ?? "Shelf"} · {products.get(task.product_id) ?? "Product"}
-            <small className="task-date">{new Date(task.created_at).toLocaleString()}</small></th>
+            <small className="task-date">{new Date(task.created_at).toLocaleString([], { timeZone: store.timezone })}</small></th>
           <td>{task.quantity}</td><td><Status value={task.status} /></td>
           <td>{task.status === "OPEN" ? <form className="assignment" onSubmit={(event) => { event.preventDefault(); void assign(task); }}>
             <input aria-label="Assignee UUID" placeholder="Member UUID" value={updates[task.id] ?? task.assignee_user_id ?? ""}

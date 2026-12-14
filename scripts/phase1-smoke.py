@@ -79,7 +79,7 @@ def upload(data, auth):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["upload", "finish-task", "summary"])
+    parser.add_argument("action", choices=["upload", "finish-task", "summary", "scans"])
     action = parser.parse_args().action
     associate = bearer("ASSOCIATE")
     if action == "upload":
@@ -122,6 +122,33 @@ def main():
                 {"task_id": task["id"], "status": task["status"], "version": task["version"]}
             )
         )
+    elif action == "scans":
+        manager = bearer("MANAGER")
+        scans = send(API + STORE + "/scans", headers=manager)["items"]
+        for scan in scans:
+            source = API + STORE + "/scans/" + scan["id"]
+            detection_total = len(send(source + "/detections", headers=manager)["items"])
+            print(
+                json.dumps(
+                    {
+                        field: scan[field]
+                        for field in (
+                            "id",
+                            "status",
+                            "quality_status",
+                            "anomaly_count",
+                            "inference_source",
+                            "model_version",
+                        )
+                    }
+                    | {
+                        "detections": detection_total,
+                        "reasons": (scan["evidence_metadata"] or {}).get(
+                            "quality_reason_codes", []
+                        ),
+                    }
+                )
+            )
     else:
         print(json.dumps(send(API + STORE + "/metrics/summary", headers=bearer("MANAGER"))))
 

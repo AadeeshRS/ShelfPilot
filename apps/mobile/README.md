@@ -1,5 +1,7 @@
 # Mobile application
 
-Reserved for the Android-first React Native + Expo development-build client.
-No application has been generated here yet. Follow the frozen contract and
-docs/planning/05_AGENT_A_EXECUTION_BRIEF.md before client implementation.
+The Android Expo client signs into the local demo, captures or selects a shelf
+JPEG, uploads it privately, and shows fixture evidence and assigned work.
+
+Use the [local walkthrough](../../docs/18_LOCAL_DEVELOPMENT.md#phase-1-fixture-walkthrough)
+for emulator port mapping, the development build and fixture selection.

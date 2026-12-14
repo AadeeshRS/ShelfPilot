@@ -1,0 +1,3 @@
+{"id": "e0a3fb7d-6329-43a8-b6c7-fe3cfc6e60ef", "status": "ANALYZED", "quality_status": "OK", "anomaly_count": 1, "inference_source": "fixture", "reasons": []}
+{"id": "66087206-cc51-4309-ae7c-d60af224862f", "status": "ANALYZED", "quality_status": "INCONCLUSIVE", "anomaly_count": 0, "inference_source": "fixture", "reasons": ["INCOMPLETE_COVERAGE"]}
+{"id": "4e6ddb9c-df0d-4b70-9d20-cf85429d0ce0", "status": "ANALYZED", "quality_status": "INCONCLUSIVE", "anomaly_count": 0, "inference_source": "fixture", "reasons": ["UNSUPPORTED_FIXTURE"]}

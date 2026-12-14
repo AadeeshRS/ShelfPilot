@@ -32,9 +32,21 @@ def nodes():
 
 def locate(value: str, timeout: int = 30):
     deadline = time.monotonic() + timeout
+    wanted = value.casefold()
     while time.monotonic() < deadline:
-        matched = [node for node in nodes()
-                   if value in (node.get("text"), node.get("content-desc"))]
+        matched = [
+            node
+            for node in nodes()
+            if wanted in (node.get("text", "").casefold(), node.get("content-desc", "").casefold())
+            or (
+                wanted.endswith(".jpg")
+                and node.get("content-desc", "")
+                .casefold()
+                .startswith(
+                    wanted + ",",
+                )
+            )
+        ]
         if matched:
             return next((node for node in matched if node.get("clickable") == "true"), matched[0])
         time.sleep(0.35)
@@ -69,8 +81,9 @@ def login():
     locate("Scan a shelf")
 
 
-def check_result(expected: str, output: str):
-    tap("Upload photo")
+def check_result(expected: str, output: str, existing: bool = False):
+    if not existing:
+        tap("Upload photo")
     locate(expected, timeout=45)
     locate("Fixture evidence · fixture-1")
     time.sleep(1)
@@ -80,26 +93,59 @@ def check_result(expected: str, output: str):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=["login", "full", "crop", "camera", "tasks", "labels", "tap"])
+    parser.add_argument(
+        "step",
+        choices=[
+            "login",
+            "full",
+            "crop",
+            "camera",
+            "camera-denied",
+            "tasks",
+            "history",
+            "labels",
+            "tap",
+        ],
+    )
     parser.add_argument("label", nargs="?")
+    parser.add_argument("--existing", action="store_true")
     args = parser.parse_args()
     step = args.step
     if step == "login":
         login()
     elif step in ("full", "crop"):
-        check_result("ok" if step == "full" else "inconclusive", f"android-{step}-fixture.png")
+        check_result(
+            "ok" if step == "full" else "inconclusive",
+            f"android-{step}-fixture.png",
+            args.existing,
+        )
     elif step == "camera":
         check_result(
             "Photo uploaded. This demo analyzes the supplied sample images.",
             "android-camera-inconclusive.png",
         )
+    elif step == "camera-denied":
+        locate("Camera access is off. Allow it in Android settings or choose a JPEG.")
+        locate("Choose fixture JPEG")
+        screenshot("android-camera-denied.png")
     elif step == "tasks":
         tap("Tasks")
         tap("Refresh tasks")
         tap("Start task")
+        locate("A2 · 2 facings · in progress")
+        screenshot("android-task-in-progress.png")
         tap("Complete task")
         locate("A2 · 2 facings · done")
         screenshot("android-task-completed.png")
+    elif step == "history":
+        if not args.label:
+            parser.error("history requires the full-shelf scan UUID")
+        tap("History")
+        tap(f"Open A1 scan {args.label}")
+        locate("Shelf photo with 5 visible detections")
+        tap("Hide boxes")
+        tap("Show boxes")
+        screenshot("android-dev-history-full.png")
     elif step == "tap":
         if not args.label:
             parser.error("tap requires an accessibility label or displayed text")

@@ -172,9 +172,18 @@ def test_private_scans_through_real_queue(
                         )
                     with worker.begin() as db:
                         recover(db)
-                        dispatch(db, queue)
                     with worker.begin() as db:
+                        replacement_claim = claim(db, scan_id)
+                        assert replacement_claim is not None
+                        assert replacement_claim["attempt_count"] == old["attempt_count"] + 1
                         assert not publish(db, scan_id, old["attempt_count"], stale_result)
+                    with migration_engine.begin() as db:
+                        db.execute(
+                            text("UPDATE scans SET lease_until=now() WHERE id=:id"), {"id": scan_id}
+                        )
+                    with worker.begin() as db:
+                        recover(db)
+                        dispatch(db, queue)
                 else:
                     with worker.begin() as db:
                         dispatch(db, queue)

@@ -38,12 +38,24 @@ def test_verifier_rejects_bad_claims_and_refreshes_rotated_key(algorithm: str) -
     with pytest.raises(ApiError) as denied:
         verifier.verify(jwt.encode(claims, "x" * 32, "HS256", {"kid": "first"}))
     assert denied.value.status == 401
-    rotated = jwt.encode(claims, first, algorithm, {"kid": "next"})
+    second = (
+        ec.generate_private_key(ec.SECP256R1())
+        if algorithm == "ES256"
+        else rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    )
+    with pytest.raises(ApiError) as denied:
+        verifier.verify(jwt.encode(claims, second, algorithm, {"kid": "first"}))
+    assert denied.value.status == 401
+    rotated = jwt.encode(claims, second, algorithm, {"kid": "next"})
     with pytest.raises(ApiError) as denied:
         verifier.verify(rotated)
     assert denied.value.status == 401
     verifier.refresh_after = 0
-    verifier.fetch_keys = lambda: {("next", algorithm): jwk}  # type: ignore[method-assign]
+    new_jwk = jwt.PyJWK.from_json(
+        jwt.get_algorithm_by_name(algorithm).to_jwk(second.public_key()),
+        algorithm,
+    )
+    verifier.fetch_keys = lambda: {("next", algorithm): new_jwk}  # type: ignore[method-assign]
     assert verifier.verify(rotated) == subject
 
 

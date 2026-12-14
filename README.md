@@ -1,7 +1,7 @@
 # ShelfPilot — AI-Powered Retail Shelf Operations
 
 **Version:** Planning specification v1.0 (2026-11-04)  
-**Status:** Phase 1 backend baseline verified locally. Gate A awaits independent review. See the [progress tracker](docs/planning/08_PROGRESS_TRACKER.md).
+**Status:** Phase 1 local fixture demo is in Gate B review handoff. Start with the [local walkthrough](docs/18_LOCAL_DEVELOPMENT.md#phase-1-fixture-walkthrough) and [Gate B evidence](docs/handoffs/agent-b/P1-RV-002-Gate-B-2026-12-14.md).
 
 **Audience:** Product owner, independent reviewer/orchestrator, mobile/web agents, backend agent, CV/ML agent.
 

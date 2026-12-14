@@ -1,0 +1,2 @@
+scans,outbox_events,detections,anomalies,completed_tasks,task_version,task_audit_events,stock_snapshots,total_on_hand,total_reserved
+3,3,9,1,1,4,3,12,192,24
