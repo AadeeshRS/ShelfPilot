@@ -74,6 +74,11 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://shelfpilot_app:${SHELFPILOT_APP_PASSWORD}@postgres:5432/shelfpilot
       REDIS_URL: redis://:${SHELFPILOT_REDIS_PASSWORD:-}@redis:6379/0
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      S3_ENDPOINT: http://garage:3900
+      S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-http://127.0.0.1:3900}
+      S3_ACCESS_KEY: ${SHELFPILOT_S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${SHELFPILOT_S3_SECRET_KEY:-}
     depends_on:
       postgres:
         condition: service_healthy
@@ -92,7 +97,13 @@ services:
     command: ["python", "-m", "shelfpilot_worker"]
     environment:
       REDIS_URL: redis://:${SHELFPILOT_REDIS_PASSWORD:-}@redis:6379/0
+      DATABASE_URL: ${WORKER_COMPOSE_DATABASE_URL:-}
+      S3_ENDPOINT: http://garage:3900
+      S3_ACCESS_KEY: ${SHELFPILOT_S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${SHELFPILOT_S3_SECRET_KEY:-}
     depends_on:
+      postgres:
+        condition: service_healthy
       redis:
         condition: service_healthy
 

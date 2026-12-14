@@ -8,6 +8,7 @@ COPY services/worker/pyproject.toml services/worker/pyproject.toml
 RUN uv sync --frozen --all-packages --no-install-workspace
 COPY services/api/src services/api/src
 COPY services/worker/src services/worker/src
+COPY contracts/fixtures/seed_manifest.json contracts/fixtures/seed_manifest.json
 RUN uv sync --frozen --all-packages --no-editable
 
 ENV PATH="/app/.venv/bin:${PATH}" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1

@@ -10,6 +10,9 @@
 !services/worker/pyproject.toml
 !services/worker/src/
 !services/worker/src/**/*.py
+!contracts/
+!contracts/fixtures/
+!contracts/fixtures/seed_manifest.json
 !infra/
 !infra/docker/
 !infra/docker/runtime.Dockerfile

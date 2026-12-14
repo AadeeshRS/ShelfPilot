@@ -287,22 +287,42 @@ def metrics_summary(scope: StoreScope, db: DB) -> Metrics:
     start = datetime.combine(day, time.min, zone).astimezone(UTC)
     end = datetime.combine(day + timedelta(days=1), time.min, zone).astimezone(UTC)
     tasks: Counter[str] = Counter(
-        dict(
-            db.execute(
+        {
+            state: count
+            for state, count in db.execute(
                 text("""
-        SELECT status,count(*) FROM tasks WHERE store_id=:store GROUP BY status
-    """),
+            SELECT status,count(*) FROM tasks WHERE store_id=:store GROUP BY status
+        """),
                 {"store": scope.store_id},
             )
-            .tuples()
-            .all()
+        }
+    )
+    scans = (
+        db.execute(
+            text("""
+        SELECT count(*) AS total, count(*) FILTER (WHERE status='FAILED') AS failed
+        FROM scans WHERE store_id=:store AND created_at>=:start AND created_at<:end
+    """),
+            {"store": scope.store_id, "start": start, "end": end},
         )
+        .mappings()
+        .one()
+    )
+    open_anomalies: int = (
+        db.scalar(
+            text("""
+        SELECT count(*) FROM anomalies a JOIN scans s ON s.id=a.scan_id
+        WHERE s.store_id=:store AND a.status='OPEN'
+    """),
+            {"store": scope.store_id},
+        )
+        or 0
     )
     return Metrics(
-        scans_today=0,
-        open_anomalies=0,
+        scans_today=scans["total"],
+        open_anomalies=open_anomalies,
         pending_approvals=0,
-        scan_failures_today=0,
+        scan_failures_today=scans["failed"],
         tasks_open=tasks["OPEN"],
         tasks_in_progress=tasks["IN_PROGRESS"],
         tasks_done=tasks["DONE"],

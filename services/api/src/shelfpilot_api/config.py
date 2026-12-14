@@ -1,4 +1,6 @@
 from functools import lru_cache
+from os import getenv
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, HttpUrl, RedisDsn, SecretStr, field_validator
@@ -16,6 +18,7 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="forbid",
         hide_input_in_errors=True,
+        env_ignore_empty=True,
     )
 
     app_env: Literal["local", "test"] = "local"
@@ -26,6 +29,15 @@ class Settings(BaseSettings):
     migration_database_url: SecretStr | None = None
     redis_url: SecretStr | None = None
     supabase_url: HttpUrl | None = None
+    cors_origins: list[str] = ["http://127.0.0.1:3000", "http://localhost:3000"]
+    s3_endpoint: HttpUrl | None = None
+    s3_public_endpoint: HttpUrl | None = None
+    s3_access_key: SecretStr | None = None
+    s3_secret_key: SecretStr | None = None
+    s3_region: str = "garage"
+    s3_bucket: str = "shelfpilot-scans"
+    image_max_pixels: int = Field(default=24_000_000, ge=1, le=40_000_000)
+    fixture_manifest_path: Path = Path("contracts/fixtures/seed_manifest.json")
 
     @field_validator("redis_url")
     @classmethod
@@ -62,4 +74,6 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
+    if getenv("SHELFPILOT_SKIP_DOTENV") == "1":
+        return Settings(_env_file=None)  # type: ignore[call-arg]
     return Settings()

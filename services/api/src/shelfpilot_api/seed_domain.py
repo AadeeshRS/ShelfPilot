@@ -7,8 +7,8 @@ from sqlalchemy.dialects.postgresql import JSONB
 from shelfpilot_api.domain import Planogram
 
 PRODUCTS = (
-    "Citrus Spritz",
-    "Orchard Cooler",
+    "Tavu Oats",
+    "Meru Mint",
     "Berry Seltzer",
     "Ginger Soda",
     "Lemon Tea",
@@ -61,7 +61,7 @@ def seed_domain(
         version = fixture.id if code == "A1" else uuid5(shelf, "planogram-1")
         db.execute(
             text("""
-            INSERT INTO shelves (id,store_id,code,zone) VALUES (:id,:store,:code,'Beverages')
+            INSERT INTO shelves (id,store_id,code,zone) VALUES (:id,:store,:code,'Packaged goods')
             ON CONFLICT (id) DO NOTHING
         """),
             {"id": shelf, "store": ids["DEMO_STORE"], "code": code},
@@ -85,6 +85,9 @@ def seed_domain(
                 | {
                     "id": slot.id if code == "A1" else uuid5(shelf, str(slot.id)),
                     "version": version,
+                    "product_id": slot.product_id
+                    if code == "A1"
+                    else ids["PRODUCT_12" if slot.col_no == 0 else "PRODUCT_11"],
                 }
                 for slot in fixture.slots
             ],
@@ -104,7 +107,7 @@ def seed_domain(
         {
             "id": ids["HISTORICAL_TASK"],
             "store": ids["DEMO_STORE"],
-            "shelf": ids["SHELF_A1"],
-            "product": ids["PRODUCT_01"],
+            "shelf": ids["SHELF_A2"],
+            "product": ids["PRODUCT_12"],
         },
     )
