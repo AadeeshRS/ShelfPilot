@@ -1,0 +1,19 @@
+{
+  "name": "shelfpilot",
+  "private": true,
+  "packageManager": "npm@11.19.1",
+  "engines": { "node": ">=22.13" },
+  "workspaces": ["apps/mobile", "apps/web", "contracts/client"],
+  "scripts": {
+    "lint": "eslint apps contracts/client",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test:unit": "node --test contracts/client/*.test.ts",
+    "generate:client": "openapi-typescript contracts/openapi.yaml --array-length -o contracts/generated/typescript/schema.d.ts"
+  },
+  "devDependencies": {
+    "eslint": "9.39.1",
+    "openapi-typescript": "7.10.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.62.0"
+  }
+}

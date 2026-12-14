@@ -50,3 +50,84 @@ loopback services running on its host.
 ## Debugging contract
 
 Any failure report includes tool versions, current branch, environment label, commands run, failing request_id/scan_id, sanitized logs, expected vs observed result, and linked screenshot if UI. No credentials or user PII pasted into handoff notes.
+## Phase 1 fixture walkthrough
+
+Run from the repository root with uv 0.12.5, Python 3.12, Node 24 and npm 11.
+Use Docker Desktop's Linux context on Windows if it is the active engine.
+
+~~~powershell
+$env:DOCKER_CONTEXT = 'desktop-linux'
+uv sync --frozen --all-packages --extra dev
+npm.cmd ci
+uv run --frozen --all-packages --extra dev python scripts/check-phase1.py -s
+uv run --frozen --all-packages --extra dev python scripts/check-phase1.py --demo
+~~~
+
+The demo command provisions a disposable PostgreSQL database, Garage bucket,
+Redis instance and RQ worker. It starts the API on port 8000 and the test
+issuer on port 8001 on loopback. Use the generated accounts in
+`.phase1-local/accounts.json` locally. The script prints the Garage port.
+When finished, run `New-Item -ItemType File .phase1-local/stop` from another
+terminal. The command owns only its randomly named Compose project and
+removes its disposable volumes and accounts.
+
+For web, set the following in the terminal before building or starting the
+development server.
+
+~~~powershell
+$env:NEXT_PUBLIC_API_URL = 'http://127.0.0.1:8000'
+$env:NEXT_PUBLIC_SUPABASE_URL = 'http://127.0.0.1:8001'
+$env:NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = 'local-test-issuer'
+npm.cmd run build --workspace @shelfpilot/web
+npm.cmd run start --workspace @shelfpilot/web
+~~~
+
+For Android, configure the SDK and connect a running emulator. Reverse the
+following loopback ports. Replace the Garage port with the demo output.
+
+~~~powershell
+adb reverse tcp:8000 tcp:8000
+adb reverse tcp:8001 tcp:8001
+adb reverse tcp:8081 tcp:8081
+adb reverse tcp:$garagePort tcp:$garagePort
+adb push contracts/fixtures/fixture_good_full_shelf.jpg /sdcard/Download/
+adb push contracts/fixtures/fixture_cropped.jpg /sdcard/Download/
+$env:EXPO_PUBLIC_API_URL = 'http://127.0.0.1:8000'
+$env:EXPO_PUBLIC_SUPABASE_URL = 'http://127.0.0.1:8001'
+$env:EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY = 'local-test-issuer'
+$env:NODE_OPTIONS = '--dns-result-order=ipv4first'
+npm.cmd exec --workspace @shelfpilot/mobile -- expo prebuild --platform android --no-install
+Push-Location apps/mobile/android
+.\gradlew.bat --init-script ..\gradle-init.gradle :app:assembleDebug -PreactNativeArchitectures=x86_64
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+Pop-Location
+npm.cmd run start --workspace @shelfpilot/mobile
+~~~
+
+Open ShelfPilot from the emulator or press `a` in Metro. On Android, choose
+Market Street and shelf A1. Upload each JPEG using
+**Choose fixture JPEG**. Use **Open camera** for the separate fresh-photo
+case. On web, sign in as the manager and open **Scans**. Assign the open work
+in **Tasks** to the seeded associate UUID
+`30000000-0000-4000-8000-000000000001`. Start and complete it from **My tasks**
+on Android, then refresh the web overview.
+
+The walkthrough uses the loopback issuer and generates separate signed demo
+accounts for both roles. It does not read the repository's private dotenv
+files. No hosted credentials are needed.
+
+For an existing local volume, manually provision the roles in
+[`provision-roles.sql`](../infra/postgres/provision-roles.sql) with the
+PostgreSQL administrator using `psql -X -U postgres -d shelfpilot` and values
+in `SHELFPILOT_MIGRATION_PASSWORD` and `SHELFPILOT_WORKER_PASSWORD`. Then set
+`MIGRATION_DATABASE_URL` to the migration account and run these commands.
+
+~~~powershell
+uv run --frozen --package shelfpilot-api alembic -c services/api/alembic.ini upgrade head
+uv run --frozen --package shelfpilot-api python -m shelfpilot_api.seed --subjects .phase1-local/subjects.json
+~~~
+
+Use the app's restricted `DATABASE_URL` for FastAPI and the worker account
+for the Compose worker's `WORKER_COMPOSE_DATABASE_URL`. Configure the private
+Garage credentials using the existing bootstrap. Configure
+`S3_PUBLIC_ENDPOINT` with an origin both clients can reach.

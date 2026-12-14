@@ -1,0 +1,13 @@
+{
+  "name": "@shelfpilot/client",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./index.ts", "./session": "./session.ts" },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
+    "openapi-fetch": "0.17.0"
+  },
+  "peerDependencies": {
+    "react": "19.2.0"
+  }
+}

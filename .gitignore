@@ -34,6 +34,15 @@ htmlcov/
 node_modules/
 .next/
 .expo/
+/.android-demo/
+/.npm-cache/
+/.uv-cache/
+/.phase1-local/
+/apps/mobile/android/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
 
 # Private or large ML artifacts
 ml/data/raw/

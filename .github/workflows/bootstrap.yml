@@ -13,7 +13,7 @@ jobs:
   setup:
     name: Python lint, types and tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -37,3 +37,12 @@ jobs:
           uv run --no-project contracts/fixtures/validate.py
       - name: Verify isolated runtime and private storage
         run: uv run --frozen --package shelfpilot-api --extra dev python scripts/bootstrap-runtime.py --test
+      - name: Verify the disposable Phase 1 workflow
+        run: uv run --frozen --all-packages --extra dev python scripts/check-phase1.py
+      - name: Check Android and web client sources and build web
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm run test:unit
+          npm run build --workspace @shelfpilot/web

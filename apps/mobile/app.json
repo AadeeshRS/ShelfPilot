@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "ShelfPilot",
+    "slug": "shelfpilot",
+    "scheme": "shelfpilot",
+    "version": "0.1.0",
+    "platforms": ["android"],
+    "android": { "package": "com.shelfpilot.demo" },
+    "plugins": [
+      ["expo-build-properties", { "android": { "usesCleartextTraffic": true } }],
+      ["expo-camera", { "recordAudioAndroid": false, "barcodeScannerEnabled": false }],
+      "expo-secure-store"
+    ]
+  }
+}
