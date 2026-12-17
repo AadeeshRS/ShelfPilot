@@ -1,4 +1,4 @@
-"""Loopback-only issuer used by the disposable Phase 1 walkthrough."""
+"""Test issuer used by the disposable Phase 1 walkthrough."""
 
 import json
 import os
@@ -25,7 +25,7 @@ def create_issuer() -> FastAPI:
     issuer = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     issuer.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://127.0.0.1:3000"],
+        allow_origins=["http://127.0.0.1:3000", "http://localhost:3000"],
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
     )

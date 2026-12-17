@@ -7,7 +7,7 @@ services:
       - "127.0.0.1::6379"
   garage:
     ports: !override
-      - "127.0.0.1::3900"
+      - "${SHELFPILOT_DEMO_GARAGE_HOST:-127.0.0.1}::3900"
   api:
     environment:
       APP_ENV: test

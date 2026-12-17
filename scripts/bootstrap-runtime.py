@@ -51,12 +51,22 @@ def compose_command(project: str, env_file: Path, *, test: bool) -> Compose:
     if test:
         command.extend(("-f", str(ROOT / "infra/compose.test.yaml")))
     # Keep credentials scoped to the selected env files instead of inherited shell values.
-    managed = {*RUNTIME_KEYS, "POSTGRES_PASSWORD", "SHELFPILOT_APP_PASSWORD"}
+    managed = {
+        *RUNTIME_KEYS,
+        "POSTGRES_PASSWORD",
+        "SHELFPILOT_APP_PASSWORD",
+        "SHELFPILOT_DEMO_GARAGE_HOST",
+    }
     environment = {key: value for key, value in os.environ.items() if key not in managed}
 
     def run(*args: str, quiet: bool = False, allow_failure: bool = False):
         result = subprocess.run(
-            [*command, *args], cwd=ROOT, env=environment, text=True, capture_output=quiet
+            [*command, *args],
+            cwd=ROOT,
+            env=environment,
+            text=True,
+            capture_output=quiet,
+            check=False,
         )
         if result.returncode and not allow_failure:
             raise RuntimeError(f"Compose {args[0]} failed (exit {result.returncode}).")
@@ -65,10 +75,10 @@ def compose_command(project: str, env_file: Path, *, test: bool) -> Compose:
     return run
 
 
-def endpoint(compose: Compose, service: str, port: str) -> str:
+def endpoint(compose: Compose, service: str, port: str, *, host: str = "127.0.0.1") -> str:
     address = compose("port", service, port, quiet=True).stdout.strip()
-    if not address.startswith("127.0.0.1:") or not address.rsplit(":", 1)[-1].isdigit():
-        raise RuntimeError(f"{service} must have one loopback port.")
+    if not address.startswith(f"{host}:") or not address.rsplit(":", 1)[-1].isdigit():
+        raise RuntimeError(f"{service} must have one published port on {host}.")
     return f"http://{address}"
 
 
@@ -83,7 +93,7 @@ def http(url: str, method: str = "GET", body: bytes | None = None, headers=None)
         raise RuntimeError("Bootstrap HTTP request could not reach its endpoint.") from None
 
 
-def provision_bucket(compose: Compose, credentials: dict[str, str]):
+def provision_bucket(compose: Compose, credentials: dict[str, str], *, host: str = "127.0.0.1"):
     access_key = credentials["SHELFPILOT_S3_ACCESS_KEY"]
     secret_key = credentials["SHELFPILOT_S3_SECRET_KEY"]
 
@@ -98,7 +108,7 @@ def provision_bucket(compose: Compose, credentials: dict[str, str]):
         garage("key", "import", "--yes", "-n", "shelfpilot-app", access_key, secret_key)
     garage("bucket", "allow", "--read", "--write", BUCKET, "--key", access_key)
 
-    url = endpoint(compose, "garage", "3900")
+    url = endpoint(compose, "garage", "3900", host=host)
     storage = boto3.client(
         "s3",
         endpoint_url=url,

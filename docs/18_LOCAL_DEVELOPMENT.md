@@ -116,6 +116,48 @@ The walkthrough uses the loopback issuer and generates separate signed demo
 accounts for both roles. It does not read the repository's private dotenv
 files. No hosted credentials are needed.
 
+### Expo Go on a phone over Wi-Fi
+
+Use the Expo Go version for SDK 58. On a trusted private Wi-Fi network, use
+`ipconfig` to find the PC's Wi-Fi IPv4 address and start the demo with that
+address. Stop any existing disposable demo first if you can discard its data.
+The manager dashboard still uses the loopback URLs above.
+
+~~~powershell
+$env:DOCKER_CONTEXT = 'desktop-linux'
+$env:SHELFPILOT_DEMO_LAN_IP = Read-Host 'PC Wi-Fi IPv4 address'
+uv run --frozen --all-packages --extra dev python scripts/check-phase1.py --demo
+~~~
+
+In the Metro terminal, use the same address. Restart Metro if it was already
+running so Expo picks up these settings.
+
+~~~powershell
+$demoLanIp = Read-Host 'PC Wi-Fi IPv4 address'
+$env:EXPO_PUBLIC_API_URL = "http://${demoLanIp}:8000"
+$env:EXPO_PUBLIC_SUPABASE_URL = "http://${demoLanIp}:8001"
+$env:EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY = 'local-test-issuer'
+npm.cmd run start:go --workspace @shelfpilot/mobile
+~~~
+
+Scan the QR code from Expo Go on the same network. If the phone cannot open
+`http://<PC-IP>:8000/healthz` in its browser, check Windows Firewall and
+whether the Wi-Fi isolates devices. The demo uses TCP 8000 and 8001, Metro
+uses 8081, and the backend prints the assigned Garage port for photo uploads.
+Only enable access on a trusted private network. Clear
+`SHELFPILOT_DEMO_LAN_IP` before starting a loopback-only demo again.
+
+For device verification, copy both repository originals from
+`contracts/fixtures` into the phone’s Downloads folder. In A1, choose the
+full JPEG and confirm the preview before uploading. Repeat with the crop.
+Check the five detections and one candidate on the full scan, and the four
+detections and incomplete-coverage message on the crop. Record the Android and
+Expo Go patch versions. Compare stored scan digests with
+`contracts/fixtures/seed_manifest.json`. Exercise cancel, a new camera photo,
+camera permission recovery, pause or a failed transfer, and restart from a
+saved draft. Save screenshots from the device after sign-in. On web, use
+**Scans** to review both images and **Tasks** to assign the seeded A2 task.
+
 For an existing local volume, manually provision the roles in
 [`provision-roles.sql`](../infra/postgres/provision-roles.sql) with the
 PostgreSQL administrator using `psql -X -U postgres -d shelfpilot` and values

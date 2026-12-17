@@ -2,9 +2,9 @@
 
 ## Honest test status
 
-All application tests/commands in this document are **PROPOSED / NOT RUN**. No application exists. Only the read-only specification checks in 01 were executed during planning. Gate A is BLOCKED; B/C/D are NOT RUN. A planned test, screenshot placeholder or generated example cannot pass a gate.
+The command matrix below originated in planning. The [current tracker](08_PROGRESS_TRACKER.md) records actual backend tests, the Gate A contract checks and the serial release. Gates B–D have yet to run. A gate passes when its required evidence has been recorded and reviewed.
 
-Existing source acceptance authority: docs/13_ACCEPTANCE_MATRIX.md, with golden scenarios G01-G12 in docs/09_TEST_AND_EVALUATION.md. This document adds concrete task/test mapping; contract changes remain pending in 09.
+Use [the acceptance matrix](../13_ACCEPTANCE_MATRIX.md) and golden scenarios G01–G12 in [the evaluation plan](../09_TEST_AND_EVALUATION.md). The approved contract revisions and remaining decisions are in the [decision register](09_DECISIONS_AND_BLOCKERS.md).
 
 ## Test pyramid and execution rhythm
 
@@ -172,9 +172,9 @@ Class-balanced macro F1 .85 and HIGH-alert precision .90 are proposed Gate C tar
 
 ### Gate A — Inside Phase 1 contract lock
 
-Prerequisites: D01-D04/D10 dispositions; reconciled CR01-CR06/version/hash; RBAC/states/errors/identity/seed IDs/fixture design and exclusive ownership. Command: full C-CONTRACT once tooling exists; specification validation can be run standalone before scaffold in an isolated pinned 3.1-capable validation environment using the proposed command python -m openapi_spec_validator contracts/openapi.yaml, plus in-memory JSON Schema validation of approved examples. This does not require or authorize an application scaffold. Actual fixture assets/hash acknowledgement follows serial bootstrap I1 before parallel coding. Both agents acknowledge approved examples/IDs now and actual assets at I1.
+Prerequisites: D01–D04/D10 dispositions, reconciled CR01–CR06 and reviewed version/hash, RBAC, states, errors, identity, seed IDs, fixture design and ownership. Run the pinned OpenAPI 3.1 validator and JSON Schema validation of positive and negative examples on the frozen revision. The solo workflow records the implementer's acknowledgement. Both lane acknowledgements apply to parallel execution. Actual fixture assets and hashes are reviewed at I1.
 
-Evidence: approved diff/ADR/decision records, full validator + schema examples/reference tests, contract hash and both acknowledgements. P0 blockers: enum/error contradictions, assignment/evidence/filter/approval unresolved, unsafe local storage disposition, no reviewed baseline. **Current: BLOCKED.**
+Evidence: approved diff, ADR and decision records, validator and example/reference checks, contract hash and active-workflow acknowledgement. P0 blockers include unresolved enum/error, assignment, evidence, filter, approval or storage decisions. **Current: PASS for solo serial bootstrap.** The [Gate A release record](08_PROGRESS_TRACKER.md#gate-a-release-record--2026-12-12-utc) contains the evidence and tested revision.
 
 ### Gate B — Phase 1 functional fixture slice
 

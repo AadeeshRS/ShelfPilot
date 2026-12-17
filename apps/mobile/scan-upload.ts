@@ -1,6 +1,6 @@
 import { ApiError, read, type Client, type Wire } from "@shelfpilot/client";
 import * as Crypto from "expo-crypto";
-import { File, Paths } from "expo-file-system";
+import { File, FileMode, Paths } from "expo-file-system";
 import { createUploadTask, FileSystemUploadType } from "expo-file-system/legacy";
 import * as SecureStore from "expo-secure-store";
 
@@ -8,37 +8,75 @@ export type PendingPhoto = {
   uri: string; size: number; digest: string; key: string; shelf: string; scanId?: string; sent?: boolean;
 };
 
-export async function preparePhoto(uri: string, shelf: string): Promise<PendingPhoto> {
-  const source = new File(uri);
-  if (!source.size || source.size > 8 * 1024 * 1024) throw new Error("Choose a JPEG under 8 MiB.");
-  const bytes = await source.bytes();
-  if (bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255) throw new Error("Choose a JPEG photo.");
+const maxPhotoBytes = 8 * 1024 * 1024;
+
+export class PhotoError extends Error {}
+
+export async function preparePhoto(source: File, shelf: string): Promise<PendingPhoto> {
+  const handle = source.open(FileMode.ReadOnly);
+  let bytes: Uint8Array<ArrayBuffer>;
+  try {
+    bytes = await handle.readBytes(maxPhotoBytes + 1);
+  } finally {
+    handle.close();
+  }
+  if (bytes.length > maxPhotoBytes) throw new PhotoError("This photo is too large. Choose a JPEG up to 8 MiB.");
+  if (bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255) {
+    throw new PhotoError("This file is not a readable JPEG. Choose another photo.");
+  }
   const hash = await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256, bytes);
   const digest = Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
   const key = Crypto.randomUUID();
   const saved = new File(Paths.document, `shelf-${key}.jpg`);
-  source.copy(saved);
+  try {
+    saved.write(bytes);
+  } catch (error) {
+    removePhoto(saved.uri);
+    throw error;
+  }
   return { uri: saved.uri, size: bytes.length, digest, key, shelf };
 }
 
 export function photoKey(user: string, store: string) { return `shelf-upload.${user}.${store}`; }
 
-export async function rememberPhoto(key: string, photo: PendingPhoto) {
-  await SecureStore.setItemAsync(key, JSON.stringify(photo));
+export async function rememberPhoto(key: string, photo: PendingPhoto, previousUri?: string) {
+  try {
+    await SecureStore.setItemAsync(key, JSON.stringify(photo));
+  } catch (error) {
+    if (previousUri !== undefined && previousUri !== photo.uri) removePhoto(photo.uri);
+    throw error;
+  }
+  if (previousUri && previousUri !== photo.uri) removePhoto(previousUri);
+}
+
+export function removePhoto(uri: string) {
+  try {
+    const file = new File(uri);
+    if (file.exists) file.delete();
+  } catch {
+    console.warn("Could not remove a private scan draft file.");
+  }
 }
 
 export async function clearPhoto(key: string, photo: PendingPhoto) {
   await SecureStore.deleteItemAsync(key);
-  const file = new File(photo.uri);
-  if (file.exists) file.delete();
+  removePhoto(photo.uri);
 }
 
 export async function restorePhoto(key: string): Promise<PendingPhoto | undefined> {
   const raw = await SecureStore.getItemAsync(key);
   if (raw) {
-    const photo: PendingPhoto = JSON.parse(raw);
-    if (new File(photo.uri).exists || photo.sent) return photo;
-    await SecureStore.deleteItemAsync(key);
+    let photo: PendingPhoto;
+    try {
+      photo = JSON.parse(raw);
+      if (!photo || typeof photo.uri !== "string" || typeof photo.shelf !== "string" ||
+          typeof photo.key !== "string" || !/^[a-f0-9]{64}$/.test(photo.digest) ||
+          !Number.isInteger(photo.size) || photo.size <= 0 || photo.size > maxPhotoBytes) throw new Error();
+    } catch {
+      // Keep unknown metadata until a replacement is saved successfully.
+      throw new PhotoError("The saved photo could not be reopened. Choose a photo to continue.");
+    }
+    return photo;
   }
 }
 
@@ -71,14 +109,23 @@ export async function uploadPhoto(
     params: { path: target },
   }));
   const put = async (link: Wire["UploadIntent"]) => {
+    if (!new File(photo.uri).exists) throw new PhotoError("Choose the original JPEG to resume this scan.");
     const job = createUploadTask(link.url, photo.uri, {
       httpMethod: "PUT", uploadType: FileSystemUploadType.BINARY_CONTENT, headers: link.required_headers,
     }, (progress) => report(progress.totalBytesSent, progress.totalBytesExpectedToSend));
-    setCancel(() => job.cancelAsync());
+    let paused = false;
+    setCancel(async () => {
+      paused = true;
+      try { await job.cancelAsync(); }
+      catch (error) { paused = false; throw error; }
+    });
     try {
       const result = await job.uploadAsync();
-      if (!result) throw new Error("Upload paused. Retry to continue this scan.");
+      if (!result) throw new PhotoError("Upload paused. Retry to continue this scan.");
       return result.status;
+    } catch (error) {
+      if (paused) throw new PhotoError("Upload paused. Retry to continue this scan.");
+      throw error;
     } finally {
       setCancel(null);
     }

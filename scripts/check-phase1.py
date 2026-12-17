@@ -7,6 +7,7 @@ import subprocess
 import sys
 import time
 from importlib import import_module
+from ipaddress import IPv4Address
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
@@ -21,7 +22,7 @@ def port(compose, service: str, internal: str) -> str:
     return bootstrap.endpoint(compose, service, internal).rsplit(":", 1)[1]
 
 
-def walkthrough(environment: dict[str, str], compose) -> None:
+def walkthrough(environment: dict[str, str], compose, *, lan_ip: str | None) -> None:
     runtime = ROOT / ".phase1-local"
     runtime.mkdir(exist_ok=True)
     accounts_path = runtime / "accounts.json"
@@ -50,6 +51,7 @@ def walkthrough(environment: dict[str, str], compose) -> None:
         "DATABASE_URL": environment["PHASE1_TEST_API_DB"],
         "REDIS_URL": environment["PHASE1_TEST_REDIS"],
         "SUPABASE_URL": "http://127.0.0.1:8001",
+        "S3_PUBLIC_ENDPOINT": environment["S3_ENDPOINT"],
         "PHASE1_TEST_ACCOUNTS": str(accounts_path),
     }
     processes = []
@@ -71,7 +73,7 @@ def walkthrough(environment: dict[str, str], compose) -> None:
                             "--app-dir",
                             "scripts",
                             "--host",
-                            "127.0.0.1",
+                            "0.0.0.0" if lan_ip else "127.0.0.1",
                             "--port",
                             port_number,
                             "--no-access-log",
@@ -85,9 +87,12 @@ def walkthrough(environment: dict[str, str], compose) -> None:
         print("Disposable Phase 1 walkthrough on API 8000, test issuer 8001.", flush=True)
         print("Test accounts are in .phase1-local/accounts.json (private).", flush=True)
         print(
-            f"Object store loopback port: {environment['S3_ENDPOINT'].rsplit(':', 1)[1]}",
+            f"Object store {'LAN' if lan_ip else 'loopback'} port: "
+            f"{environment['S3_ENDPOINT'].rsplit(':', 1)[1]}",
             flush=True,
         )
+        if lan_ip:
+            print(f"Phone API: http://{lan_ip}:8000 | Sign-in: http://{lan_ip}:8001", flush=True)
         while not (runtime / "stop").exists() and all(p.poll() is None for p in processes):
             time.sleep(1)
         if any(p.poll() is not None for p in processes):
@@ -103,6 +108,13 @@ def walkthrough(environment: dict[str, str], compose) -> None:
 
 
 def main() -> None:
+    demo = sys.argv[1:] == ["--demo"]
+    lan_ip = os.environ.get("SHELFPILOT_DEMO_LAN_IP") if demo else None
+    if lan_ip:
+        address = IPv4Address(lan_ip)
+        if not address.is_private or address.is_loopback or address.is_unspecified:
+            raise ValueError("SHELFPILOT_DEMO_LAN_IP must be the PC's private Wi-Fi IPv4 address.")
+    garage_host = lan_ip or "127.0.0.1"
     with TemporaryDirectory(prefix="shelfpilot-phase1-") as directory:
         private_env = Path(directory) / ".env"
         bootstrap.write_credentials(private_env, test=True)
@@ -112,6 +124,7 @@ def main() -> None:
             "SHELFPILOT_WORKER_PASSWORD": secrets.token_hex(32),
         }
         with private_env.open("a", encoding="utf-8") as stream:
+            stream.write(f"SHELFPILOT_DEMO_GARAGE_HOST={garage_host}\n")
             stream.write(
                 "WORKER_COMPOSE_DATABASE_URL=postgresql+psycopg://shelfpilot_worker:"
                 + new_roles["SHELFPILOT_WORKER_PASSWORD"]
@@ -124,7 +137,9 @@ def main() -> None:
         )
         try:
             compose("up", "-d", "--wait", "--wait-timeout", "90", "postgres", "redis", "garage")
-            storage, storage_url = bootstrap.provision_bucket(compose, credentials)
+            storage, storage_url = bootstrap.provision_bucket(
+                compose, credentials, host=garage_host
+            )
             storage.close()
             role_sql = (ROOT / "infra/postgres/provision-roles.sql").read_bytes()
             provision = compose("ps", "-q", "postgres", quiet=True).stdout.strip()
@@ -172,8 +187,8 @@ def main() -> None:
                 check=True,
                 cwd=ROOT,
             )
-            if sys.argv[1:] == ["--demo"]:
-                walkthrough(environment, compose)
+            if demo:
+                walkthrough(environment, compose, lan_ip=lan_ip)
                 return
             subprocess.run(
                 [

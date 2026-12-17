@@ -4,26 +4,28 @@
   "main": "index.js",
   "scripts": {
     "start": "expo start --dev-client --localhost",
+    "start:go": "expo start --go --lan",
     "android": "expo run:android",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:unit": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@shelfpilot/client": "*",
     "@supabase/supabase-js": "2.120.0",
-    "expo": "55.0.32",
-    "expo-build-properties": "55.0.18",
-    "expo-camera": "55.0.23",
-    "expo-crypto": "55.0.19",
-    "expo-dev-client": "55.0.41",
-    "expo-document-picker": "55.0.17",
-    "expo-file-system": "55.0.26",
-    "expo-secure-store": "55.0.18",
-    "react": "19.2.0",
-    "react-native": "0.83.10",
-    "react-native-safe-area-context": "5.6.2",
+    "expo": "58.1.4",
+    "expo-build-properties": "58.0.12",
+    "expo-camera": "58.0.15",
+    "expo-crypto": "58.0.9",
+    "expo-dev-client": "58.0.23",
+    "expo-document-picker": "58.0.5",
+    "expo-file-system": "58.0.18",
+    "expo-secure-store": "58.0.4",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "5.11.1",
     "react-native-url-polyfill": "2.0.0"
   },
   "devDependencies": {
-    "@types/react": "19.2.7"
+    "@types/react": "19.3.0"
   }
 }

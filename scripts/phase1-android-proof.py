@@ -115,27 +115,28 @@ def main():
         login()
     elif step in ("full", "crop"):
         check_result(
-            "ok" if step == "full" else "inconclusive",
+            "Coverage complete" if step == "full" else "Inconclusive",
             f"android-{step}-fixture.png",
             args.existing,
         )
     elif step == "camera":
         check_result(
-            "Photo uploaded. This demo analyzes the supplied sample images.",
+            "Photo uploaded. This demo analyzes the supplied sample images. "
+            "Choose a supplied fixture JPEG to see a fixture result.",
             "android-camera-inconclusive.png",
         )
     elif step == "camera-denied":
-        locate("Camera access is off. Allow it in Android settings or choose a JPEG.")
+        locate("Camera access was denied. Tap Open camera to try again, or choose a fixture JPEG.")
         locate("Choose fixture JPEG")
         screenshot("android-camera-denied.png")
     elif step == "tasks":
         tap("Tasks")
         tap("Refresh tasks")
         tap("Start task")
-        locate("A2 · 2 facings · in progress")
+        locate("2 facings · in progress")
         screenshot("android-task-in-progress.png")
         tap("Complete task")
-        locate("A2 · 2 facings · done")
+        locate("2 facings · Completed")
         screenshot("android-task-completed.png")
     elif step == "history":
         if not args.label:
